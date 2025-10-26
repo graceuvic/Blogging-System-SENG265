@@ -1,0 +1,10 @@
+user.name=Caleigh Lehan
+user.email=caleighlehan@uvic.ca
+core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+remote.origin.url=https://gitlab.csc.uvic.ca/courses/2025091/SENG265_COSI/teams/group050.git
+remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+branch.main.remote=origin
+branch.main.merge=refs/heads/main
