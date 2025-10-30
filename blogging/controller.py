@@ -2,6 +2,7 @@ class Controller:
     def __init__(self):
 
         self.dict = {"user": "blogging2025"}
+        self.blogs = {}
         self.logged_in = False   
     
     def login(self,u, p):

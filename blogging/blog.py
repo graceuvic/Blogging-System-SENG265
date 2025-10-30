@@ -6,4 +6,5 @@ class Blog(Controller):
         self.name = n
         self.url = u
         self.email = e
+        self.posts = {}
 
