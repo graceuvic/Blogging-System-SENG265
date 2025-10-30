@@ -1,3 +1,5 @@
+from blogging.blog import Blog
+
 class Controller:
     def __init__(self):
 
@@ -22,3 +24,11 @@ class Controller:
         else:
             self.logged_in = False
             return True
+    
+    def create_blog(self, id, name, url, email):
+        if (self.logged_in == False):
+            return
+        else:
+            self.blogs.update({id : Blog(id, name, url, email)})
+            return self.blogs[id]
+            

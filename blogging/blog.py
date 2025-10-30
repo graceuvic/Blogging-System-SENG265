@@ -1,6 +1,4 @@
-from blogging.controller import Controller
-
-class Blog(Controller):
+class Blog:
     def __init__(self, i, n, u, e):
         self.id = i
         self.name = n
@@ -8,3 +6,5 @@ class Blog(Controller):
         self.email = e
         self.posts = {}
 
+    def __eq__(self, other):
+        return self.id == other.id and self.name == other.name and self.url == other.url and self.email == other.email
