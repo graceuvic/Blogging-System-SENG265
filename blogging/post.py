@@ -20,5 +20,14 @@ def __repr__(self):
 
 def update_post(self, title, text):
 
+	if title is not None:
+		self.title = title
+
+	if text is not None:
+		self.text = text
+	self.update = datetime.now()
 
 def matches(self, query):
+
+	q = query.lower()
+	return q in self.title.lower() or q in self.text.lower()
