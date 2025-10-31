@@ -27,8 +27,18 @@ class Controller:
     
     def create_blog(self, id, name, url, email):
         if (self.logged_in == False):
-            return
+            return None
+        elif(id in self.blogs):
+            return None
         else:
             self.blogs.update({id : Blog(id, name, url, email)})
             return self.blogs[id]
+        
+    def search_blog(self, id):
+        if(self.logged_in == False):
+            return None
+        elif(id not in self.blogs):
+            return None
+        else:
+            return self.blogs.get(id)
             
