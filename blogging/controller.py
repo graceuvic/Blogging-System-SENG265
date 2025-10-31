@@ -41,4 +41,15 @@ class Controller:
             return None
         else:
             return self.blogs.get(id)
+        
+    def retrieve_blogs(self, name):
+        if(self.logged_in == False):
+            return None
+        li = []
+        for key in self.blogs:            
+            count = self.blogs[key].name.count(name)            
+            if (count > 0):
+                li.append(self.blogs[key])
+        
+        return li
             
