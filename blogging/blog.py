@@ -3,22 +3,30 @@ from datetime import datetime
 from blogging.post import Post
 
 class Blog:
-    def __init__(self, i, n, u, e):
-        self.id = i
-        self.name = n
-        self.url = u
-        self.email = e
-        self.posts = {}
-	self.next_post_code = 1
 
-    def __eq__(self, other):
-        return self.id == other.id and self.name == other.name and self.url == other.url and self.email == other.email
+	#Purpose: initializes a new Blog instance; Args: id(int) - unique identifier for the blog, name(str) - name of the blog, url(str) - web address of the blog, email(str) - email of the blog owner; Returns: None
+	def __init__(self, i, n, u, e):
+		self.id = i #unique blog ID
+		self.name = n #name of the blog
+		self.url = u #blog URL
+		self.email = e #users email
+		self.posts = {} #dictionary to store posts (key: code, value: Post object)
 
+	#Purpose: checks equality between two blog instances; Args: other(Blog) - another Blog object; Returns: bool - True if both have same id, name, url, and email, false otherwise
+	def __eq__(self, other):
+		return self.id == other.id and self.name == other.name and self.url == other.url and self.email == other.email
+
+	#Purpose: returns a readable str representing the Blog; Returns: str - formatted
 	def __str__(self):
 
+		return f"Blog[{self.id}] '{self.name}'"
 
-
+	#Purpose: returns same as __str__ for debugging; Returns: str - same formatted str
 	def __repr__(self):
+
+		return self.__str__()
+
+	def search_post(self, code):
 
 
 
