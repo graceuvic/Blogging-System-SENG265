@@ -52,4 +52,25 @@ class Controller:
                 li.append(self.blogs[key])
         
         return li
-            
+
+    def update_blog(self, key, i, n, u, e):
+        if self.logged_in == False:
+            return False
+        if key != i and i in self.blogs:
+            return False
+        
+        temp = self.search_blog(key)
+
+        if temp:
+            if key != i: #if the ID is changed, the blog must be removed and re-added to the dictionary
+                temp = self.blogs.pop(key)
+                self.create_blog(i, n, u, e)
+                return True
+            else:
+                temp.name = n
+                temp.url = u
+                temp.email = e
+                return True
+        else:
+            return False
+
