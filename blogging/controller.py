@@ -154,3 +154,37 @@ class Controller:
     def unset_current_blog(self):
         self.current = None
         return True
+    
+    #Creates a new post in the current Blog by calling the Blog's create_post() method
+    # return: None if logged out or if there is no current Blog, True if post is successfully created
+    def create_post(self, title, text):
+        if self.logged_in == False:
+            return None
+        elif self.current == None:
+            return None
+        else:
+            self.current.creat_post(title, text)
+            return True
+        
+     #Calls the current Blog's retrieve_posts() method and returns the list.
+     # return:None if not logged in or no current Blog, a list of all posts in the current blog that contain the given keyword
+    def retrieve_posts(self, keyword):
+        if self.logged_in == False:
+            return None
+        elif self.current == None:
+            return None
+        else:
+            li = self.current.retrieve_posts(keyword)
+            return li
+
+    #Call the current Blog's update_post()    
+    def update_post(self, code, title = None, text = None):
+        pass
+
+    #Call the current Blog's delete_post()
+    def delete_post(self, code):
+        pass
+
+    #Call current Blog's list_posts()
+    def list_posts(self):
+        pass
