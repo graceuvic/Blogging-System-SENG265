@@ -27,27 +27,28 @@ class Blog:
 		return self.__str__()
 
 	def search_post(self, code):
-
+		pass
 
 
 	def create_post(self, title, text):
-
+		pass
 
 
 	def get_post(self, code):
-
+		pass
 
 
 	def retrieve_posts(self, keyword):
-
+		pass
 
 
 	def update_post(self, code, title = None, text = None):
-
+		pass
 
 
 	def delete_post(self, code):
-
+		pass
 
 
 	def list_posts(self):
+		pass

@@ -74,3 +74,15 @@ class Controller:
         else:
             return False
 
+    def delete_blog(self, id):
+        if self.logged_in == False: #Must be logged in to delete a blog.
+            return False
+        elif len(self.blogs) == 0: #Cannot delete a blog when there are none.
+            return False
+        elif id not in self.blogs:
+            return False
+        else:
+            temp = self.blogs.pop(id)
+            return True
+        
+
