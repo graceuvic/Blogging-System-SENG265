@@ -85,4 +85,11 @@ class Controller:
             temp = self.blogs.pop(id)
             return True
         
-
+    def list_blogs(self):
+        if self.logged_in == False:
+            return None
+        else:        
+            li = []
+            for key in self.blogs:
+                li.append(self.blogs[key])        
+            return li
