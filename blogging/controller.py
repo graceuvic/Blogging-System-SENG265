@@ -5,8 +5,13 @@ class Controller:
 
         self.dict = {"user": "blogging2025"}
         self.blogs = {}
-        self.logged_in = False   
-    
+        self.logged_in = False
+        self.current = None   
+
+    #Sets the controller's logged_in variable to True if the user inputs the correct username and password.
+    # u: the username
+    # p: the password
+    # return: False if already logged in or if username or password is incorrect. True otherwise.   
     def login(self,u, p):
         if(self.logged_in == True): #Already logged in
             return False
@@ -17,7 +22,9 @@ class Controller:
             return True
         else:
             return False
-
+        
+    #Sets logged_out to False if it is not already.
+    # return: False if already logged out, True otherwise
     def logout(self):
         if(self.logged_in == False):
             return False
@@ -25,6 +32,12 @@ class Controller:
             self.logged_in = False
             return True
     
+    #Creates a Blog and adds it to the controller's blogs dictionary
+    # id: The id number of the new Blog
+    # name: The name of the new Blog
+    # url: the url of the new Blog
+    # email: the email connected with the new Blog 
+    # return: None if logged_in  = False or if id is already in the dictionary, the new Blog otherwise.
     def create_blog(self, id, name, url, email):
         if (self.logged_in == False):
             return None
@@ -34,6 +47,9 @@ class Controller:
             self.blogs.update({id : Blog(id, name, url, email)})
             return self.blogs[id]
         
+    #Checks to see if a blog with the specified id is in the controller's blogs dictionary
+    # id: The id number of the blog to search for
+    # return: None if logged_in = False or if there is no Blog with the specified id. A Blog otherwise.    
     def search_blog(self, id):
         if(self.logged_in == False):
             return None
@@ -41,7 +57,10 @@ class Controller:
             return None
         else:
             return self.blogs.get(id)
-        
+
+    #Creates a list of all blogs that contain the searched name as part of their names
+    # name: the name to be searched
+    # return: None if logged_in = False, a list containing all blogs with name in their title otherwise    
     def retrieve_blogs(self, name):
         if(self.logged_in == False):
             return None
@@ -53,6 +72,14 @@ class Controller:
         
         return li
 
+    #Allows the user to update any information in the blog. If the id is updated, the Blog will be removed
+    #from the dictionary and a new, Blog with updated information will replace it.
+    # key: the id of the Blog to be updated
+    # i: the desired Blog id
+    # n: the desired Blog name
+    # u: the desired Blog url
+    # e: the desired Blog email
+    # return: False if logged_in = False or if no blog exists with an id that matches key, True if the Blog updates successfully
     def update_blog(self, key, i, n, u, e):
         if self.logged_in == False:
             return False
@@ -74,6 +101,9 @@ class Controller:
         else:
             return False
 
+    #Removes a Blog from the controller's blogs dictionary
+    # id: the id of the Blog to be removed
+    #return: False if logged_in = False, there are no Blogs in blogs, or there is no blog with the specified id, True otherwise
     def delete_blog(self, id):
         if self.logged_in == False: #Must be logged in to delete a blog.
             return False
@@ -85,6 +115,8 @@ class Controller:
             temp = self.blogs.pop(id)
             return True
         
+     #Creates a list of all Blogs in the controller's blogs dictionary
+     # return: a list of all Blogs in the controller
     def list_blogs(self):
         if self.logged_in == False:
             return None
@@ -93,3 +125,22 @@ class Controller:
             for key in self.blogs:
                 li.append(self.blogs[key])        
             return li
+        
+     #Sets the current Blog
+     # id: the id of the Blog to be set. if no id is entered, the current will be set to None
+     # return None if logged_in = False, or if id is not in the blogs dictionrary, True if current is successfully set   
+    def set_current_blog(self, id = None):
+        if self.logged_in == False:
+            return None
+        elif id not in self.blogs and id != None:
+            return None
+        elif id == None:
+            self.current = None
+            return True
+        else:
+            self.current = self.blogs.get(id)
+            return True
+
+     #Returns the current Blog   
+    def get_current_blog(self):
+        return self.current
