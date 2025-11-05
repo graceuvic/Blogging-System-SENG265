@@ -23,13 +23,14 @@ class Controller:
         else:
             return False
         
-    #Sets logged_out to False if it is not already.
+    #Sets logged_out to False if it is not already, and sets the current Blog to None.
     # return: False if already logged out, True otherwise
     def logout(self):
         if(self.logged_in == False):
             return False
         else:
             self.logged_in = False
+            self.unset_current_blog()
             return True
     
     #Creates a Blog and adds it to the controller's blogs dictionary
@@ -83,6 +84,8 @@ class Controller:
     def update_blog(self, key, i, n, u, e):
         if self.logged_in == False:
             return False
+        if self.current.id == key:
+            return False
         if key != i and i in self.blogs:
             return False
         
@@ -106,6 +109,8 @@ class Controller:
     #return: False if logged_in = False, there are no Blogs in blogs, or there is no blog with the specified id, True otherwise
     def delete_blog(self, id):
         if self.logged_in == False: #Must be logged in to delete a blog.
+            return False
+        elif (self.current.id == id):
             return False
         elif len(self.blogs) == 0: #Cannot delete a blog when there are none.
             return False
@@ -135,7 +140,7 @@ class Controller:
         elif id not in self.blogs and id != None:
             return None
         elif id == None:
-            self.current = None
+            self.unset_current_blog()
             return True
         else:
             self.current = self.blogs.get(id)
@@ -144,3 +149,8 @@ class Controller:
      #Returns the current Blog   
     def get_current_blog(self):
         return self.current
+    
+     #Sets the current Blog to None
+    def unset_current_blog(self):
+        self.current = None
+        return True
