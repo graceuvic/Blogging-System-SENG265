@@ -30,7 +30,10 @@ class Blog:
 		return self.__str__()
 
 	def search_post(self, code):
-		pass
+		if code not in self.posts:
+			return None
+		else:
+			return self.posts.get(code)
 
 	#Creates a Post and stores it in the posts dictionary
 	def create_post(self, title, text):		
