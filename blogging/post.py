@@ -1,16 +1,16 @@
 
 from datetime import datetime
 
-class Post:
-	#Purpose: initializes a new Post instance; Args: code(int) - unique identifier for the post, title(str) - title of the post, text(str) - content of the post, creation - creation timestamp (should default to current time), update - update timestamp (should default to creation time); Returns: None
-	def __init__(self, code, title, text, creation = None, update = None):
+class Post:	
 
+	#Purpose: initializes a new Post instance; Args: code(int) - unique identifier for the post, title(str) - title of the post, text(str) - content of the post, creation - creation timestamp (should default to current time), update - update timestamp (should default to creation time); Returns: None
+	def __init__(self, code, title, text, creation = None, update = None):				
 		self.code = code #assign unique code to the post
 		self.title = title #set the posts title
 		self.text = text #set the posts content
 		self.creation = creation if creation else datetime.now()
-		self.update = update if update else self.creation
-
+		self.update = update if update else datetime.now()
+		
 	#Purpose: checks equality between this post and another post; Args: other(Post) - another post instance to compare; Returns: bool - true if same code, title, and text, false otherwise
 	def __eq__(self, other):
 		#ensure 'other' is a Post and compare

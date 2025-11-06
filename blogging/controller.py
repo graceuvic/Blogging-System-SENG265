@@ -163,8 +163,13 @@ class Controller:
         elif self.current == None:
             return None
         else:
-            self.current.creat_post(title, text)
-            return True
+            return self.current.create_post(title, text)
+
+    def search_post(self, id):
+        if self.logged_in == False or self.current == None:
+            return None
+        else:
+            return self.current.search_post(id)
 
      #Calls the current Blog's retrieve_posts() method and returns the list.
      # return:None if not logged in or no current Blog, a list of all posts in the current blog that contain the given keyword
