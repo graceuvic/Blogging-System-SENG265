@@ -29,6 +29,8 @@ class Blog:
 
 		return self.__str__()
 
+	#Returns the post with the given code if it exists in the Blogs posts dictionary.
+	# Returns None if there is no post with the given code
 	def search_post(self, code):
 		if code not in self.posts:
 			return None
@@ -46,7 +48,13 @@ class Blog:
 
 
 	def retrieve_posts(self, keyword):
-		pass
+		li = []
+		for key in self.posts:
+			count = self.posts[key].title.count(keyword) + self.posts[key].text.count(keyword)
+			if count > 0:
+				li.append(self.posts[key])
+			
+		return li
 
 
 	def update_post(self, code, title = None, text = None):
