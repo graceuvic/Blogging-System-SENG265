@@ -46,7 +46,7 @@ class Blog:
 	def get_post(self, code):
 		pass
 
-
+	#Creates a list of all Posts that contain the given keyword in the title or text, then returns that list.
 	def retrieve_posts(self, keyword):
 		li = []
 		for key in self.posts:
@@ -56,7 +56,7 @@ class Blog:
 			
 		return li
 
-
+	#Updates the title and text of a Post with the given code.
 	def update_post(self, code, title = None, text = None):		
 		if code not in self.posts:
 			return None
@@ -72,7 +72,11 @@ class Blog:
 
 
 	def delete_post(self, code):
-		pass
+		if code not in self.posts:
+			return False
+		else:
+			self.posts.pop(code)
+			return True
 
 
 	def list_posts(self):
