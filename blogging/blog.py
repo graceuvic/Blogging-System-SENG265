@@ -3,6 +3,7 @@ from datetime import datetime
 from blogging.post import Post
 
 class Blog:
+	post_count = 0
 
 	#Purpose: initializes a new Blog instance; Args: id(int) - unique identifier for the blog, name(str) - name of the blog, url(str) - web address of the blog, email(str) - email of the blog owner; Returns: None
 	def __init__(self, i, n, u, e):
@@ -14,6 +15,8 @@ class Blog:
 
 	#Purpose: checks equality between two blog instances; Args: other(Blog) - another Blog object; Returns: bool - True if both have same id, name, url, and email, false otherwise
 	def __eq__(self, other):
+		if not isinstance(other, type(self)):
+			return False
 		return self.id == other.id and self.name == other.name and self.url == other.url and self.email == other.email
 
 	#Purpose: returns a readable str representing the Blog; Returns: str - formatted
@@ -29,10 +32,11 @@ class Blog:
 	def search_post(self, code):
 		pass
 
-
-	def create_post(self, title, text):
-		pass
-
+	#Creates a Post and stores it in the posts dictionary
+	def create_post(self, title, text):		
+		Blog.post_count += 1
+		self.posts.update({Blog.post_count : Post(Blog.post_count, title, text)})
+		return self.posts.get(Blog.post_count)
 
 	def get_post(self, code):
 		pass
