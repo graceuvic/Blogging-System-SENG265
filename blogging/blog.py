@@ -52,13 +52,23 @@ class Blog:
 		for key in self.posts:
 			count = self.posts[key].title.count(keyword) + self.posts[key].text.count(keyword)
 			if count > 0:
-				li.append(self.posts[key])
+				li.append(self.posts.get(key))
 			
 		return li
 
 
-	def update_post(self, code, title = None, text = None):
-		pass
+	def update_post(self, code, title = None, text = None):		
+		if code not in self.posts:
+			return None
+		elif title is None:
+			self.posts[code].update_post(None, text)
+			return True
+		elif text is None:
+			self.posts[code].update_post(title, None)
+			return True
+		else:
+			self.posts[code].update_post(title, text)
+			return True
 
 
 	def delete_post(self, code):

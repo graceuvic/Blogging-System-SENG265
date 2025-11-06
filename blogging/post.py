@@ -10,7 +10,6 @@ class Post:
 		self.text = text #set the posts content
 		self.creation = creation if creation else datetime.now()
 		self.update = update if update else datetime.now()
-		
 	#Purpose: checks equality between this post and another post; Args: other(Post) - another post instance to compare; Returns: bool - true if same code, title, and text, false otherwise
 	def __eq__(self, other):
 		#ensure 'other' is a Post and compare
