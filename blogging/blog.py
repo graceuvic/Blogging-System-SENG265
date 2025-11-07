@@ -3,7 +3,6 @@ from datetime import datetime
 from blogging.post import Post
 
 class Blog:
-	post_count = 0
 
 	#Purpose: initializes a new Blog instance; Args: id(int) - unique identifier for the blog, name(str) - name of the blog, url(str) - web address of the blog, email(str) - email of the blog owner; Returns: None
 	def __init__(self, i, n, u, e):
@@ -43,7 +42,7 @@ class Blog:
 		self.post_count += 1
 		#self.posts.update({Blog.post_count : Post(Blog.post_count, title, text)})
 		self.posts[self.post_count] = Post(self.post_count, title, text)
-		return self.posts.get(Blog.post_count)
+		return self.posts.get(self.post_count)
 
 	def get_post(self, code):
 		return self.posts.get(code, None)
