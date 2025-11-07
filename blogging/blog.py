@@ -44,7 +44,7 @@ class Blog:
 		return self.posts.get(Blog.post_count)
 
 	def get_post(self, code):
-		pass
+		return self.posts.get(code, None)
 
 	#Creates a list of all Posts that contain the given keyword in the title or text, then returns that list.
 	def retrieve_posts(self, keyword):
@@ -53,11 +53,11 @@ class Blog:
 			count = self.posts[key].title.count(keyword) + self.posts[key].text.count(keyword)
 			if count > 0:
 				li.append(self.posts.get(key))
-			
+
 		return li
 
 	#Updates the title and text of a Post with the given code.
-	def update_post(self, code, title = None, text = None):		
+	def update_post(self, code, title = None, text = None):
 		if code not in self.posts:
 			return None
 		elif title is None:
@@ -80,4 +80,4 @@ class Blog:
 
 
 	def list_posts(self):
-		pass
+		return list(self.posts.values())
