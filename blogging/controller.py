@@ -1,4 +1,5 @@
 from blogging.blog import Blog
+from blogging.post import Post
 
 class Controller:
     def __init__(self):
@@ -7,6 +8,8 @@ class Controller:
         self.blogs = {}
         self.logged_in = False
         self.current = None
+
+#        self.next_post_id = 1
 
     #Sets the controller's logged_in variable to True if the user inputs the correct username and password.
     # u: the username
@@ -84,7 +87,7 @@ class Controller:
     def update_blog(self, key, i, n, u, e):
         if self.logged_in == False:
             return False
-        if self.current.id == key:
+        if self.current is not None and self.current.id == key:
             return False
         if key != i and i in self.blogs:
             return False
@@ -110,7 +113,7 @@ class Controller:
     def delete_blog(self, id):
         if self.logged_in == False: #Must be logged in to delete a blog.
             return False
-        elif (self.current.id == id):
+        elif self.current is not None and self.current.id == id:
             return False
         elif len(self.blogs) == 0: #Cannot delete a blog when there are none.
             return False

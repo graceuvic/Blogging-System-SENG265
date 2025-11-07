@@ -12,6 +12,7 @@ class Blog:
 		self.url = u #blog URL
 		self.email = e #users email
 		self.posts = {} #dictionary to store posts (key: code, value: Post object)
+		self.post_count = 0
 
 	#Purpose: checks equality between two blog instances; Args: other(Blog) - another Blog object; Returns: bool - True if both have same id, name, url, and email, false otherwise
 	def __eq__(self, other):
@@ -38,9 +39,10 @@ class Blog:
 			return self.posts.get(code)
 
 	#Creates a Post and stores it in the posts dictionary
-	def create_post(self, title, text):		
-		Blog.post_count += 1
-		self.posts.update({Blog.post_count : Post(Blog.post_count, title, text)})
+	def create_post(self, title, text):
+		self.post_count += 1
+		#self.posts.update({Blog.post_count : Post(Blog.post_count, title, text)})
+		self.posts[self.post_count] = Post(self.post_count, title, text)
 		return self.posts.get(Blog.post_count)
 
 	def get_post(self, code):
@@ -70,6 +72,8 @@ class Blog:
 			self.posts[code].update_post(title, text)
 			return True
 
+		#self.posts[code].update_post(title, text)
+		#return True
 
 	def delete_post(self, code):
 		if code not in self.posts:
@@ -80,4 +84,5 @@ class Blog:
 
 
 	def list_posts(self):
-		return list(self.posts.values())
+		#return list(self.posts.values())
+		return [self.posts[k] for k in sorted(self.posts.keys())]
