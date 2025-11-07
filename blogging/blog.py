@@ -71,9 +71,8 @@ class Blog:
 			self.posts[code].update_post(title, text)
 			return True
 
-		#self.posts[code].update_post(title, text)
-		#return True
-
+	#Deletes the post with the given code if it exists in the Blog's posts dictionary.
+	# return: True if a post is successfully deleted. False otherwise
 	def delete_post(self, code):
 		if code not in self.posts:
 			return False
@@ -81,7 +80,10 @@ class Blog:
 			self.posts.pop(code)
 			return True
 
-
+	#Returns a list containing all posts in the Blog.
 	def list_posts(self):
-		#return list(self.posts.values())
-		return [self.posts[k] for k in sorted(self.posts.keys())]
+		li = []
+		for key in self.posts:
+			li.append(self.posts.get(key))
+		li.sort(key=lambda post : post.code, reverse=True)
+		return li
