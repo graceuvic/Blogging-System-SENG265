@@ -6,7 +6,7 @@ import time
 class PostTest(unittest.TestCase):
 
 	def test_create_post(self):
-
+		#Create a post, make sure the fields are as expected
 		p = Post(1, "Title", "Some text")
 		self.assertEqual(p.code, 1)
 		self.assertEqual(p.title, "Title")
@@ -17,6 +17,7 @@ class PostTest(unittest.TestCase):
 
 	def test_update_post(self):
 
+		#Create a post and update it. Make sure fields match the new data
 		p = Post(1, "Title", "Text")
 		old_update = p.update
 		time.sleep(0.01)
@@ -27,6 +28,7 @@ class PostTest(unittest.TestCase):
 
 	def test_matches(self):
 
+		#Make sure matches method functioning properly
 		p = Post(1, "My Title", "Some text")
 		self.assertTrue(p.matches("title"))
 		self.assertTrue(p.matches("some"))
@@ -34,6 +36,7 @@ class PostTest(unittest.TestCase):
 
 	def test_equality(self):
 
+		#Make sure equality is checked properly
 		p1 = Post(1, "Title", "Text")
 		p2 = Post(1, "Title", "Text")
 		p3 = Post(2, "Title", "Text")
