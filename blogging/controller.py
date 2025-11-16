@@ -1,12 +1,15 @@
 from blogging.blog import Blog
 from blogging.post import Post
+from blogging.exception.invalid_logout_exception import InvalidLogoutException
+from blogging.exception.invalid_login_exception import InvalidLoginException
+from blogging.exception.duplicate_login_exception import DuplicateLoginException
 
 class Controller:
 
 	#Purpose: initializes the Controller object with default values
     def __init__(self):
 
-        self.dict = {"user": "blogging2025"} #vlaid username-password pair
+        self.dict = {"user": "123456", "ali": "@G00dPassw0rd"} #valid username-password pair
 
         self.blogs = {} #dictionary to store blogs (key: id, value: Blog object)
 
@@ -20,21 +23,20 @@ class Controller:
 
         if(self.logged_in == True): #Already logged in
 
-            return False
+            raise DuplicateLoginException()
 
         elif(u not in self.dict): #User not found
 
-            return False
+            raise InvalidLoginException()
 
-        elif(self.dict[u] == p): #Correct user and password
+        elif(self.dict.get(u) != p): #Incorrect password
 
-            self.logged_in = True
-
-            return True
+            raise InvalidLoginException()
 
         else:
-
-            return False
+            self.logged_in = True
+            return True
+            
 
 
     #Purpose: Sets logged_out to False if it is not already, and sets the current Blog to None; Returns: False if already logged out, True otherwise
@@ -42,7 +44,7 @@ class Controller:
 
         if(self.logged_in == False):
 
-            return False
+            raise InvalidLogoutException()
 
         else:
 
