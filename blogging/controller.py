@@ -5,6 +5,7 @@ from blogging.exception.invalid_login_exception import InvalidLoginException
 from blogging.exception.duplicate_login_exception import DuplicateLoginException
 from blogging.exception.illegal_access_exception import IllegalAccessException
 from blogging.exception.illegal_operation_exception import IllegalOperationException
+from blogging.exception.no_current_blog_exception import NoCurrentBlogException
 
 class Controller:
 
@@ -50,9 +51,9 @@ class Controller:
 
         else:
 
-            self.logged_in = False
-
             self.unset_current_blog()
+
+            self.logged_in = False            
 
             return True
 
@@ -96,7 +97,7 @@ class Controller:
 
         if(self.logged_in == False):
 
-            return None #user must be logged in to search blogs
+            raise IllegalAccessException() #user must be logged in to search blogs
 
         li = [] #list to store matching blogs
 
@@ -116,15 +117,15 @@ class Controller:
 
         if self.logged_in == False:
 
-            return False #user must be logged in to update a blog
+            raise IllegalAccessException() #user must be logged in to update a blog
 
         if self.current is not None and self.current.id == key:
 
-            return False #cannot modify the currently active blog
+            raise IllegalOperationException() #cannot modify the currently active blog
 
         if key != i and i in self.blogs:
 
-            return False #prevent multiple of same id when changing blog id
+            raise IllegalOperationException() #prevent multiple of same id when changing blog id
 
         temp = self.search_blog(key) #find the existing blog by id
 
@@ -150,7 +151,7 @@ class Controller:
 
         else:
 
-            return False
+            raise IllegalOperationException()
 
 
     #Purpose: Removes a Blog from the controller's blogs dictionary; Parameters: id - the id of the Blog to be removed; Returns: False if logged_in = False, there are no Blogs in blogs, or there is no blog with the specified id, True otherwise
@@ -158,19 +159,19 @@ class Controller:
 
         if self.logged_in == False: #Must be logged in to delete a blog.
 
-            return False
+            raise IllegalAccessException()
 
         elif self.current is not None and self.current.id == id: #cannot delete currently active blog
 
-            return False
+            raise IllegalOperationException()
 
         elif len(self.blogs) == 0: #Cannot delete a blog when there are none.
 
-            return False
+            raise IllegalOperationException()
 
         elif id not in self.blogs: #certain blog id does not exist
 
-            return False
+            raise IllegalOperationException()
 
         else:
 
@@ -184,7 +185,7 @@ class Controller:
 
         if self.logged_in == False: #must be logged in to view the list of blogs
 
-            return None
+            raise IllegalAccessException()
 
         else:
 
@@ -202,11 +203,11 @@ class Controller:
 
         if self.logged_in == False: #must be logged in to select a blog
 
-            return None
+            raise IllegalAccessException()
 
         elif id not in self.blogs and id != None: #invalid id provided
 
-            return None
+            raise IllegalOperationException()
 
         elif id == None: #if no id given, unset current blog
 
@@ -223,16 +224,23 @@ class Controller:
 
      #Purpose: getting the current blog; Returns: the current Blog
     def get_current_blog(self):
-
-        return self.current
+        if self.logged_in == False:
+            raise IllegalAccessException()
+        else:
+            return self.current
 
 
      #Purpose: Sets the current Blog to None
     def unset_current_blog(self):
+        if self.logged_in == False:
+            raise IllegalAccessException()
+        else:
+            self.current = None
+            return True
 
-        self.current = None #clear currently active blog
+ #       self.current = None #clear currently active blog
 
-        return True #confirm was successful
+ #       return True #confirm was successful
 
 
     #Purpose: Creates a new post in the current Blog by calling the Blog's create_post() method; Parameters: title(str) - title of the post to be created, text(str) - content of the post; Returns: None if logged out or if there is no current Blog, True if post is successfully created
@@ -240,11 +248,11 @@ class Controller:
 
         if self.logged_in == False: #must be logged in to create a post
 
-            return None
+            raise IllegalAccessException()
 
         elif self.current == None: #must have a current blog selected
 
-            return None
+            raise NoCurrentBlogException()
 
         else:
 		#post creation goes to current Blog instance
@@ -254,9 +262,13 @@ class Controller:
 	#Purpose: searches for a post with given id in current Blog; Parameters: id(int) - unqiue identifier of post to search for; Returns: None if logged out or no current blog, otherwise if Post object found, or None if not found
     def search_post(self, id):
 
-        if self.logged_in == False or self.current == None: #must be logged in and have a current blog selected
+        if self.logged_in == False: #must be logged in and have a current blog selected
 
-            return None
+            raise IllegalAccessException()
+
+        elif self.current == None:
+
+            raise NoCurrentBlogException()
 
         else:
 
@@ -268,11 +280,11 @@ class Controller:
 
         if self.logged_in == False: #must be logged in
 
-            return None
+            raise IllegalAccessException()
 
         elif self.current == None: #must have a current blog selected
 
-            return None
+            raise NoCurrentBlogException()
 
         else:
 
@@ -284,9 +296,13 @@ class Controller:
     #Purpose: updates a post in the current Blog by calling Blog's update_post() method; Parameters: code(int) - unique code of post to update, title(str) - new title for post, text(str) - new text for post; Returns: None if logged out or no current Blog, otherwise returns result of Blog's update_post
     def update_post(self, code, title = None, text = None):
 
-        if not self.logged_in or self.current is None: #must be logged in and have current blog selected
+        if not self.logged_in: #must be logged in and have current blog selected
 
-            return None
+            raise IllegalAccessException()
+        
+        elif self.current is None:
+
+            raise NoCurrentBlogException()
 
         return self.current.update_post(code, title, text) #update to the Blog's method
 
@@ -294,9 +310,13 @@ class Controller:
 	#Purpose: deletes a post from current Blog by calling Blog's delete_post() method; Parameters: code(int) - unique code of post to delete; Returns: None if logged out or no current Blog, otherwise return Ture if deletion was successful, False if post was not found
     def delete_post(self, code):
 
-        if not self.logged_in or self.current is None: #must be logged in and have current blog selected
+        if not self.logged_in: #must be logged in and have current blog selected
 
-            return None
+            raise IllegalAccessException()
+        
+        elif self.current is None:
+
+            raise NoCurrentBlogException()
 
         return self.current.delete_post(code) #deletion to the Blog's method
 
@@ -304,8 +324,11 @@ class Controller:
 	#Purpose: lists all posts in the current Blog by calling the Blog's list_posts() method; Returns: None if logged out or no current Blog, otherwise returns a list of post objects sorted by code in descending order
     def list_posts(self):
 
-        if not self.logged_in or self.current is None: #must be logged in and have a current blog selected
+        if not self.logged_in: #must be logged in and have a current blog selected
 
-            return None
+            raise IllegalAccessException()
+        
+        elif self.current is None:
+            raise NoCurrentBlogException()
 
         return self.current.list_posts() #listing to the Blog's method
