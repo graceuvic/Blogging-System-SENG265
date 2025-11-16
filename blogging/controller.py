@@ -3,6 +3,8 @@ from blogging.post import Post
 from blogging.exception.invalid_logout_exception import InvalidLogoutException
 from blogging.exception.invalid_login_exception import InvalidLoginException
 from blogging.exception.duplicate_login_exception import DuplicateLoginException
+from blogging.exception.illegal_access_exception import IllegalAccessException
+from blogging.exception.illegal_operation_exception import IllegalOperationException
 
 class Controller:
 
@@ -60,11 +62,11 @@ class Controller:
 
         if (self.logged_in == False):
 
-            return None #cannot create blog if user is not logged in
+            raise IllegalAccessException #cannot create blog if user is not logged in
 
         elif(id in self.blogs):
 
-            return None #cannot create blog if id already exists
+            raise IllegalOperationException() #cannot create blog if id already exists
 
         else:
 		#create a new Blog object and add it to the blogs dictionary with id as key
@@ -78,7 +80,7 @@ class Controller:
 
         if(self.logged_in == False):
 
-            return None #cannot search if user is not logged in
+            raise IllegalAccessException() #cannot search if user is not logged in
 
         elif(id not in self.blogs):
 
