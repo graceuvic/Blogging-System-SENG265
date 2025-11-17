@@ -1,5 +1,6 @@
 from blogging.blog import Blog
 from blogging.post import Post
+from blogging.dao.blog_dao_json import BlogDAOJSON
 from blogging.exception.invalid_logout_exception import InvalidLogoutException
 from blogging.exception.invalid_login_exception import InvalidLoginException
 from blogging.exception.duplicate_login_exception import DuplicateLoginException
@@ -14,7 +15,8 @@ class Controller:
 
         self.dict = {"user": "123456", "ali": "@G00dPassw0rd"} #valid username-password pair
 
-        self.blogs = {} #dictionary to store blogs (key: id, value: Blog object)
+        #self.blogs = {} #dictionary to store blogs (key: id, value: Blog object)
+        self.blogdao = BlogDAOJSON()
 
         self.logged_in = False #flag for login status
 
@@ -64,32 +66,38 @@ class Controller:
         if (self.logged_in == False):
 
             raise IllegalAccessException #cannot create blog if user is not logged in
-
-        elif(id in self.blogs):
-
-            raise IllegalOperationException() #cannot create blog if id already exists
-
+        
         else:
-		#create a new Blog object and add it to the blogs dictionary with id as key
-            self.blogs.update({id : Blog(id, name, url, email)})
+            return self.blogdao(Blog(id, name, url, email))
 
-            return self.blogs[id]
+        # elif(id in self.blogs):
+
+        #     raise IllegalOperationException() #cannot create blog if id already exists
+
+        # else:
+		# #create a new Blog object and add it to the blogs dictionary with id as key
+        #     self.blogs.update({id : Blog(id, name, url, email)})
+
+        #     return self.blogs[id]
 
 
     #Purpose: Checks to see if a blog with the specified id is in the controller's blogs dictionary; Parameters: id -  The id number of the blog to search for; Returns: None if logged_in = False or if there is no Blog with the specified id. A Blog otherwise.
     def search_blog(self, id):
 
         if(self.logged_in == False):
-
             raise IllegalAccessException() #cannot search if user is not logged in
-
-        elif(id not in self.blogs):
-
-            return None #no blog found with given id
-
+        
         else:
+            return self.blogdao.search_blog()
 
-            return self.blogs.get(id)
+        # elif(id not in self.blogs):
+
+        #     return None #no blog found with given id
+
+        # else:
+
+        #     return self.blogs.get(id)
+        
 
 
     #Purpose: Creates a list of all blogs that contain the searched name as part of their names; Purpose: name - the name to be searched; Returns: None if logged_in = False, a list containing all blogs with name in their title otherwise
@@ -330,5 +338,6 @@ class Controller:
         
         elif self.current is None:
             raise NoCurrentBlogException()
-
-        return self.current.list_posts() #listing to the Blog's method
+        
+        else:
+            return self.current.list_posts() #listing to the Blog's method
