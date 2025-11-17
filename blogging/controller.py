@@ -16,7 +16,7 @@ class Controller:
         self.dict = {"user": "123456", "ali": "@G00dPassw0rd"} #valid username-password pair
 
         #self.blogs = {} #dictionary to store blogs (key: id, value: Blog object)
-        self.blogdao = BlogDAOJSON()
+        self.blogs = BlogDAOJSON()
 
         self.logged_in = False #flag for login status
 
@@ -68,7 +68,7 @@ class Controller:
             raise IllegalAccessException #cannot create blog if user is not logged in
         
         else:
-            return self.blogdao(Blog(id, name, url, email))
+            return self.blogs.create_blog(Blog(id, name, url, email))
 
         # elif(id in self.blogs):
 
@@ -88,7 +88,7 @@ class Controller:
             raise IllegalAccessException() #cannot search if user is not logged in
         
         else:
-            return self.blogdao.search_blog()
+            return self.blogs.search_blog(id)
 
         # elif(id not in self.blogs):
 
@@ -106,18 +106,21 @@ class Controller:
         if(self.logged_in == False):
 
             raise IllegalAccessException() #user must be logged in to search blogs
+        
+        else:
+            return self.blogs.retrieve_blogs(name)
 
-        li = [] #list to store matching blogs
+        # li = [] #list to store matching blogs
 
-        for key in self.blogs: #iter through all blogs in dictionary
+        # for key in self.blogs: #iter through all blogs in dictionary
 
-            count = self.blogs[key].name.count(name) #count times of name in blogs name
+        #     count = self.blogs[key].name.count(name) #count times of name in blogs name
 
-            if (count > 0):
+        #     if (count > 0):
 
-                li.append(self.blogs[key]) #add matching blog to list
+        #         li.append(self.blogs[key]) #add matching blog to list
 
-        return li
+        # return li
 
 
     #Purpose: Allows the user to update any information in the blog. If the id is updated, the Blog will be removed from the dictionary and a new, Blog with updated information will replace it; Parameters: key - the id of the Blog to be updated, i - the desired Blog id, n - the desired Blog name, u - the desired Blog url, e - the desired Blog email; Returns: False if logged_in = False or if no blog exists with an id that matches key, True if the Blog updates successfully
@@ -130,36 +133,40 @@ class Controller:
         if self.current is not None and self.current.id == key:
 
             raise IllegalOperationException() #cannot modify the currently active blog
-
-        if key != i and i in self.blogs:
-
-            raise IllegalOperationException() #prevent multiple of same id when changing blog id
-
-        temp = self.search_blog(key) #find the existing blog by id
-
-        if temp:
-
-            if key != i: #if the ID is changed, the blog must be removed and re-added to the dictionary
-
-                temp = self.blogs.pop(key)
-
-                self.create_blog(i, n, u, e)
-
-                return True
-
-            else:
-		#update existing blog fields
-                temp.name = n
-
-                temp.url = u
-
-                temp.email = e
-
-                return True
-
+        
         else:
 
-            raise IllegalOperationException()
+            return self.blogs.update_blog(key, Blog(i, n, u, e))
+
+        # if key != i and i in self.blogs:
+
+        #     raise IllegalOperationException() #prevent multiple of same id when changing blog id
+
+        # temp = self.search_blog(key) #find the existing blog by id
+
+        # if temp:
+
+        #     if key != i: #if the ID is changed, the blog must be removed and re-added to the dictionary
+
+        #         temp = self.blogs.pop(key)
+
+        #         self.create_blog(i, n, u, e)
+
+        #         return True
+
+        #     else:
+		# #update existing blog fields
+        #         temp.name = n
+
+        #         temp.url = u
+
+        #         temp.email = e
+
+        #         return True
+
+        # else:
+
+        #     raise IllegalOperationException()
 
 
     #Purpose: Removes a Blog from the controller's blogs dictionary; Parameters: id - the id of the Blog to be removed; Returns: False if logged_in = False, there are no Blogs in blogs, or there is no blog with the specified id, True otherwise
@@ -172,20 +179,23 @@ class Controller:
         elif self.current is not None and self.current.id == id: #cannot delete currently active blog
 
             raise IllegalOperationException()
-
-        elif len(self.blogs) == 0: #Cannot delete a blog when there are none.
-
-            raise IllegalOperationException()
-
-        elif id not in self.blogs: #certain blog id does not exist
-
-            raise IllegalOperationException()
-
+        
         else:
+            return self.blogs.delete_blog(id)
 
-            temp = self.blogs.pop(id) #remove the blog from dictionary
+        # elif len(self.blogs) == 0: #Cannot delete a blog when there are none.
 
-            return True #deletion was successful
+        #     raise IllegalOperationException()
+
+        # elif id not in self.blogs: #certain blog id does not exist
+
+        #     raise IllegalOperationException()
+
+        # else:
+
+        #     temp = self.blogs.pop(id) #remove the blog from dictionary
+
+        #     return True #deletion was successful
 
 
      #Purpose: Creates a list of all Blogs in the controller's blogs dictionary; Returns: a list of all Blogs in the controller
@@ -197,13 +207,15 @@ class Controller:
 
         else:
 
-            li = [] #initialize an empty list to store blogs
+            return self.blogs.list_blogs()
 
-            for key in self.blogs: #iter through all blog id's
+            # li = [] #initialize an empty list to store blogs
 
-                li.append(self.blogs[key]) #add each Blog object to the list
+            # for key in self.blogs: #iter through all blog id's
 
-            return li
+            #     li.append(self.blogs[key]) #add each Blog object to the list
+
+            # return li
 
 
      #Purpose: Sets the current Blog; Parameters: id - the id of the Blog to be set. if no id is entered, the current will be set to None; Returns: None if logged_in = False, or if id is not in the blogs dictionrary, True if current is successfully set   
