@@ -43,6 +43,17 @@ class PostTest(unittest.TestCase):
 		self.assertEqual(p1, p2)
 		self.assertNotEqual(p1, p3)
 
+	def test_str(self):
+
+		p = Post(42, "Hello World", "Content")
+		self.assertEqual(str(p), "Post[42] 'Hello World'")
+
+	def test_repr(self):
+
+		p = Post(42, "Hello World", "Content")
+		self.assertEqual(repr(p), "Post[42] 'Hello World'")
+
 
 if __name__ == '__main__':
 	unittest.main()
+

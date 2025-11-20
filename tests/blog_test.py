@@ -132,5 +132,18 @@ class BlogTest(unittest.TestCase):
         actual_post = li[0]
         self.assertEqual(actual_post, expected_post_2)
 
+    def test_str(self):
+        b = Blog(1234, "Rolling Scones", "@rollingscones", "scones@snacks.net")
+        expected_str = "Blog[1234] 'Rolling Scones'"
+        self.assertEqual(str(b), expected_str, "__str__ output incorrect")
+
+    def test_repr(self):
+        b = Blog(1234, "Rolling Scones", "@rollingscones", "scones@snacks.net")
+        expected_repr = "Blog[1234] 'Rolling Scones'"
+        self.assertEqual(repr(b), expected_repr, "__repr__ output incorrect")
+
+
+
 if __name__ == '__main__':
 	unittest.main()
+
