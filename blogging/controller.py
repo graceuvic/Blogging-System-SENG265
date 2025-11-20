@@ -1,3 +1,4 @@
+import hashlib
 from blogging.blog import Blog
 from blogging.post import Post
 from blogging.dao.blog_dao_json import BlogDAOJSON
@@ -13,35 +14,62 @@ class Controller:
 	#Purpose: initializes the Controller object with default values
     def __init__(self):
 
-        self.dict = {"user": "123456", "ali": "@G00dPassw0rd"} #valid username-password pair
+        self.autosave = False
 
-        #self.blogs = {} #dictionary to store blogs (key: id, value: Blog object)
+        self.dict = self.load_users()
+
         self.blogs = BlogDAOJSON()
 
         self.logged_in = False #flag for login status
 
         self.current = None #currently selected blog
 
+        
+
+    #Copied from Lab 9. Loads users from text file
+    def load_users(self):
+        users = {}
+        try:
+            with open("./blogging/users.txt", "r") as file:
+                for line in file:
+                    li = line.split(",") #Split user/hash into two items
+                    li[1] = li[1].strip() 
+                    users.update({li[0] : li[1]})
+            
+            return users
+        
+        except:
+            return users
 
     #Purpose: Sets the controller's logged_in variable to True if the user inputs the correct username and password; Parameters: u - the username, p: the password; Returns: False if already logged in or if username or password is incorrect. True otherwise.
     def login(self,u, p):
 
+        hashed_pw = self.get_password_hash(p)
+
         if(self.logged_in == True): #Already logged in
 
             raise DuplicateLoginException()
-
-        elif(u not in self.dict): #User not found
-
-            raise InvalidLoginException()
-
-        elif(self.dict.get(u) != p): #Incorrect password
+        
+        elif u not in self.dict:
 
             raise InvalidLoginException()
+        
+        elif self.dict.get(u) == hashed_pw:
 
-        else:
             self.logged_in = True
             return True
+        
+        else:
+
+            raise InvalidLoginException()
             
+
+    #Copied from Lab 9. Hashes input password to be used in login method
+    def get_password_hash(self, password):
+        encoded_password = password.encode('utf-8')     # Convert the password to bytes
+        hash_object = hashlib.sha256(encoded_password)      # Choose a hashing algorithm (e.g., SHA-256)
+        hex_dig = hash_object.hexdigest()       # Get the hexadecimal digest of the hashed password
+        return hex_dig        
 
 
     #Purpose: Sets logged_out to False if it is not already, and sets the current Blog to None; Returns: False if already logged out, True otherwise
