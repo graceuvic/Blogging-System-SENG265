@@ -5,11 +5,13 @@ from blogging.exception.illegal_operation_exception import IllegalOperationExcep
 import json
 from blogging.dao.blog_decoder import BlogDecoder
 from blogging.dao.blog_encoder import BlogEncoder
+from blogging.configuration import Configuration
 
 class BlogDAOJSON(BlogDAO):
     def __init__(self):
         self.blogs = {}
-        self.filename = 'saved_blogs.json'
+        self.filename = Configuration.blogs_file
+        self.autosave = False
         #Add Blog recovery to initialization
         try:
             with open(self.filename, 'r') as file:
@@ -18,8 +20,6 @@ class BlogDAOJSON(BlogDAO):
                     self.blogs.update({item.id : item})
         except:
             pass
-        print('\n')
-        print(self.blogs)
 
     def search_blog(self, key):
         if(key not in self.blogs):
@@ -43,7 +43,6 @@ class BlogDAOJSON(BlogDAO):
         with open(self.filename, 'a') as file: 
             for key in self.blogs: #Iterate through blogs and add each to .json
                 blog_string = json.dumps(self.blogs.get(key), cls=BlogEncoder)
-                print(blog_string)
                 file.write('%s\n' % (blog_string))
 
         return None
