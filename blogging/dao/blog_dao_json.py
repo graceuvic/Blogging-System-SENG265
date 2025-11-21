@@ -39,7 +39,12 @@ class BlogDAOJSON(BlogDAO):
             return self.blogs.get(blog.id)
 
      #Updates the .json file. For update_blog and delete_blog, we need to rewrite the entire file.
-    def encode_blogs(self):        
+    def encode_blogs(self):
+        #Initially clear the .json file
+        with open(self.filename, 'w') as file:
+            file.write("")
+
+        #Then refill the file with updated data
         with open(self.filename, 'a') as file: 
             for key in self.blogs: #Iterate through blogs and add each to .json
                 blog_string = json.dumps(self.blogs.get(key), cls=BlogEncoder)
