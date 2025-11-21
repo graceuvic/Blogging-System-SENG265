@@ -11,15 +11,16 @@ class BlogDAOJSON(BlogDAO):
     def __init__(self):
         self.blogs = {}
         self.filename = Configuration.blogs_file
-        self.autosave = False
+        self.autosave = Configuration.autosave
         #Add Blog recovery to initialization
-        try:
-            with open(self.filename, 'r') as file:
-                for line in file:
-                    item = json.loads(line, cls=BlogDecoder)
-                    self.blogs.update({item.id : item})
-        except:
-            pass
+        if self.autosave:
+            try:
+                with open(self.filename, 'r') as file:
+                    for line in file:
+                        item = json.loads(line, cls=BlogDecoder)
+                        self.blogs.update({item.id : item})
+            except:
+                pass
 
     def search_blog(self, key):
         if(key not in self.blogs):
@@ -34,7 +35,9 @@ class BlogDAOJSON(BlogDAO):
 
         else: #Add passed blog to dictionary with id as the key            		
             self.blogs.update({blog.id : blog})
-            self.encode_blogs()
+
+            if self.autosave:
+                self.encode_blogs()
             
             return self.blogs.get(blog.id)
 
@@ -91,7 +94,8 @@ class BlogDAOJSON(BlogDAO):
 
                 temp.email = blog.email
 
-                self.encode_blogs()
+                if self.autosave:
+                    self.encode_blogs()
 
                 return True
 
@@ -114,8 +118,9 @@ class BlogDAOJSON(BlogDAO):
         else:
 
             temp = self.blogs.pop(key) #remove the blog from dictionary
-
-            self.encode_blogs()
+            
+            if self.autosave:
+                self.encode_blogs()
 
             return True #deletion was successful
 
