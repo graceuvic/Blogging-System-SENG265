@@ -9,43 +9,21 @@ from blogging.configuration import Configuration
 
 class BlogDAOJSON(BlogDAO):
 
-    def __init__(self, filename = None, test_mode = False):
+    def __init__(self):
 
         self.blogs = {}
 
+        self.filename = Configuration.blogs_file
 
-#        self.filename = Configuration.blogs_file
-        self.filename = filename or Configuration.blogs_file
+        self.autosave = Configuration.autosave
 
-
-        self.test_mode = test_mode
-
-        self.autosave = False
-
-        #Add Blog recovery to initialization
-#        try:
-#            with open(self.filename, 'r') as file:
-#                for line in file:
-#                    item = json.loads(line, cls=BlogDecoder)
-#                    self.blogs.update({item.id : item})
-
-#        except:
-#            pass
-
-        if not self.test_mode:  # only load from file if not in test mode
-
+        if self.autosave:
             try:
-
                 with open(self.filename, 'r') as file:
-
                     for line in file:
-
-                        item = json.loads(line, cls=BlogDecoder)
-
-                        self.blogs[item.id] = item
-
-            except (FileNotFoundError, json.JSONDecodeError):
-
+                        item = json.loads(line, cls = BlogDecoder)
+                        self.blogs.update({item.id : item})
+            except:
                 pass
 
 
@@ -56,13 +34,19 @@ class BlogDAOJSON(BlogDAO):
         else:
             return self.blogs.get(key)
 
+
     def create_blog(self, blog):
+
         if(blog.id in self.blogs):
+
             raise IllegalOperationException() #cannot create blog if id already exists
 
         else: #Add passed blog to dictionary with id as the key
+
             self.blogs.update({blog.id : blog})
-            self.encode_blogs()
+
+            if self.autosave:
+                self.encode_blogs()
 
             return self.blogs.get(blog.id)
 
@@ -71,33 +55,20 @@ class BlogDAOJSON(BlogDAO):
     def encode_blogs(self):
 
         #Initially clear the .json file
-#        with open(self.filename, 'w') as file:
-#            file.write("")
-
-        #Then refill the file with updated data
-#        with open(self.filename, 'a') as file: 
-
-#            for key in self.blogs: #Iterate through blogs and add each to .json
-
-#                blog_string = json.dumps(self.blogs.get(key), cls=BlogEncoder)
-
-#                file.write('%s\n' % (blog_string))
-
-#        return None
-
-        if self.test_mode:
-
-            return None  # skip file I/O in test mode
-
         with open(self.filename, 'w') as file:
-
             file.write("")
 
-        for blog in self.blogs.values():
+        #Then refill the file with updated data
+        with open(self.filename, 'a') as file: 
 
-            with open(self.filename, 'a') as file:
+            for key in self.blogs: #Iterate through blogs and add each to .json
 
-                file.write(json.dumps(blog, cls = BlogEncoder) + "\n")
+                blog_string = json.dumps(self.blogs.get(key), cls=BlogEncoder)
+
+                file.write('%s\n' % (blog_string))
+
+        return None
+
 
 
     def retrieve_blogs(self, search_string):
@@ -112,6 +83,7 @@ class BlogDAOJSON(BlogDAO):
                 li.append(self.blogs[key]) #add matching blog to list
 
         return li
+
 
     def update_blog(self, key, blog):
 
@@ -139,7 +111,8 @@ class BlogDAOJSON(BlogDAO):
 
                 temp.email = blog.email
 
-                self.encode_blogs()
+                if self.autosave:
+                    self.encode_blogs()
 
                 return True
 
@@ -162,8 +135,9 @@ class BlogDAOJSON(BlogDAO):
         else:
 
             temp = self.blogs.pop(key) #remove the blog from dictionary
-
-            self.encode_blogs()
+            
+            if self.autosave:
+                self.encode_blogs()
 
             return True #deletion was successful
 
