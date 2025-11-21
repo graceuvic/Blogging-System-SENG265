@@ -13,7 +13,7 @@ class Blog:
 		self.url = u #blog URL
 		self.email = e #users email
 #		self.posts = {} #dictionary to store posts (key: code, value: Post object)
-		self.posts = PostDAOPickle()
+		self.posts = PostDAOPickle(self)
 		self.post_count = 0
 
 
@@ -43,7 +43,7 @@ class Blog:
 	def search_post(self, code):
 
 		return self.posts.search_post(code)
-	
+
 	#Purpose: create a new post in the blog with a unique code and store it in the posts dictionary; Parameters: title - str representing title of post, text - str representing content of post; Returns: return new Post object
 	def create_post(self, title, text):
 
@@ -52,7 +52,7 @@ class Blog:
 		post = Post(self.post_count, title, text)
 
 		return self.posts.create_post(post)
-	
+
 	#Purpose: retrieve a post from the blog by its unique code; Parameters: code - int representing unique code of post; Returns: Post object if it exists, otherwise returns None
 	def get_post(self, code):
 
@@ -72,7 +72,22 @@ class Blog:
 	def delete_post(self, code):
 
 		return self.posts.delete_post(code)
-	
+
+
+
+	def reset_persistence(self):
+		# Recreate the PostDAOPickle instance, copying existing posts
+		old_posts = self.posts.posts  # grab existing posts
+
+		old_next_code = self.post_count
+
+		self.posts = PostDAOPickle(self)
+
+		self.posts.posts = old_posts   # restore the posts
+
+		self.post_count = old_next_code
+
+
 	#Purpose: return all posts in the blog as a list, sorted by code in descending order; Returns: a list of Post objects sorted by code, newest code to oldest
 	def list_posts(self):
 
