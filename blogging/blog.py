@@ -43,6 +43,7 @@ class Blog:
 
 		return self.posts.search_post(code)
 
+
 	#Purpose: create a new post in the blog with a unique code and store it in the posts dictionary; Parameters: title - str representing title of post, text - str representing content of post; Returns: return new Post object
 	def create_post(self, title, text):
 
@@ -52,39 +53,29 @@ class Blog:
 
 		return self.posts.create_post(post)
 
+
 	#Purpose: retrieve a post from the blog by its unique code; Parameters: code - int representing unique code of post; Returns: Post object if it exists, otherwise returns None
 	def get_post(self, code):
 
 		return self.posts.get(code, None) #use the dictionary get method to return the post if it exists
+
 
 	#Purpose: retrieve all posts with title or text containing given keyword; Parameters: keyword - str representing the word or phrase to search for in posts; Returns: a list of Post objects containing keyword in title or text
 	def retrieve_posts(self, keyword):
 
 		return self.posts.retrieve_posts(keyword)
 
+
 	#Purpose: update title and/or text of an existing post using its code; Parameters: code - int representing unique identifier of post to update, title - str representing new post title, text - str representing new post text; Returns: bool, True if post was updated, None if no post exists
 	def update_post(self, code, title = None, text = None):
 
 		return self.posts.update_post(code, title, text)
 
+
 	#Purpose: delete a post from the blog using its code; Parameters: code - int representing unique identifier of the post to delete; Returns: True - if post exists and was successfully deleted, False - if no post exists with the given code
 	def delete_post(self, code):
 
 		return self.posts.delete_post(code)
-
-
-
-	def reset_persistence(self):
-		# Recreate the PostDAOPickle instance, copying existing posts
-		old_posts = self.posts.posts  # grab existing posts
-
-		old_next_code = self.post_count
-
-		self.posts = PostDAOPickle(self)
-
-		self.posts.posts = old_posts   # restore the posts
-
-		self.post_count = old_next_code
 
 
 	#Purpose: return all posts in the blog as a list, sorted by code in descending order; Returns: a list of Post objects sorted by code, newest code to oldest

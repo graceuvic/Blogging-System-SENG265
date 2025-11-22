@@ -9,17 +9,27 @@ class PostDAOPickle(PostDAO):
     def __init__(self, blog):
 
         self.blog = blog #store reference to parent blog
-        self.posts = {} #dict to store posts (key: post.code, value: Post object)
-        self.next_code = 1 #next avail unique post code
-        self.autosave = Configuration.autosave
-        self.filename = s = Configuration.records_path + '/posts' + Configuration.records_extension
 
+        self.posts = {} #dict to store posts (key: post.code, value: Post object)
+
+        self.next_code = 1 #next avail unique post code
+
+        self.autosave = Configuration.autosave #whether autosave is enabled (from config)
+
+        self.filename = s = Configuration.records_path + '/posts' + Configuration.records_extension #file path where posts for this blog are stored
+        #load existing posts if autosave is enabled and file exists
         if self.autosave:
+
             try:
+
                 with open(self.filename, 'rb') as file:
+
                     self.posts = load(file)
+
             except:
+                #if file is missing or unreadable, start with empty posts
                 pass
+
 
     #Purpose: search for post in DAO by its unique code; Parameters: key(int) - unique code of post to search for; Returns: Post or None
     def search_post(self, key):
@@ -32,6 +42,7 @@ class PostDAOPickle(PostDAO):
 
             return self.posts.get(key)
 
+
     #Purpose: add new post to the DAO; Parameters: post(Post) - the Post object to add; Returns: Post - Post object that was added
     def create_post(self, post):
         #add Post object to the dict with its code as the key
@@ -42,11 +53,16 @@ class PostDAOPickle(PostDAO):
 
         return self.posts.get(post.code)
 
-    #Saves posts dictionary into a .dat file
+
+    #Purpose: Saves posts dictionary into a .dat file; Returns: None
     def store_posts(self):
+
         with open(self.filename, 'wb') as file:
+
             dump(self.posts, file)
+
         return None
+
 
     #Purpose: retrieve all posts from blog with title or text containing given keyword; Parameters: search_string(str) - the keyword to search for in post titles and text; Returns: li(list) - list of Post objects containing the search str in their title or text
     def retrieve_posts(self, search_string):
@@ -94,6 +110,7 @@ class PostDAOPickle(PostDAO):
             self.posts[key].update_post(new_title, new_text) #calls Post method to update
 
             if self.autosave:
+
                 self.store_posts()
 
             return True
@@ -111,6 +128,7 @@ class PostDAOPickle(PostDAO):
             self.posts.pop(key) #pop removes the key-value from the dictionary
 
             if self.autosave:
+
                 self.store_posts()
 
             return True
