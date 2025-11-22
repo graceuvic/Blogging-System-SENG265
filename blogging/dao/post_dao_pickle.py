@@ -1,6 +1,7 @@
-
 from blogging.dao.post_dao import PostDAO
 from blogging.post import Post
+from blogging.configuration import Configuration
+from pickle import load, dump
 
 class PostDAOPickle(PostDAO):
 
@@ -10,6 +11,15 @@ class PostDAOPickle(PostDAO):
         self.blog = blog #store reference to parent blog
         self.posts = {} #dict to store posts (key: post.code, value: Post object)
         self.next_code = 1 #next avail unique post code
+        self.autosave = Configuration.autosave
+        self.filename = s = Configuration.records_path + '/posts' + Configuration.records_extension
+
+        if self.autosave:
+            try:
+                with open(self.filename, 'rb') as file:
+                    self.posts = load(file)
+            except:
+                pass
 
     #Purpose: search for post in DAO by its unique code; Parameters: key(int) - unique code of post to search for; Returns: Post or None
     def search_post(self, key):
@@ -27,8 +37,15 @@ class PostDAOPickle(PostDAO):
         #add Post object to the dict with its code as the key
         self.posts.update({post.code : post})
 
+        if self.autosave:
+            self.store_posts()
+
         return self.posts.get(post.code)
 
+    def store_posts(self):
+        with open(self.filename, 'wb') as file:
+            dump(self.posts, file)
+        return None
 
     #Purpose: retrieve all posts from blog with title or text containing given keyword; Parameters: search_string(str) - the keyword to search for in post titles and text; Returns: li(list) - list of Post objects containing the search str in their title or text
     def retrieve_posts(self, search_string):
@@ -57,17 +74,26 @@ class PostDAOPickle(PostDAO):
 
             self.posts[key].update_post(None, new_text) #calls Post method to update
 
+            if self.autosave:
+                self.store_posts()
+
             return True
         #if only title is given, update only title
         elif new_text is None:
 
             self.posts[key].update_post(new_title, None) #calls Post method to update
 
+            if self.autosave:
+                self.store_posts()
+
             return True
         #if both title and text are given, update both
         else:
 
             self.posts[key].update_post(new_title, new_text) #calls Post method to update
+
+            if self.autosave:
+                self.store_posts()
 
             return True
 
@@ -82,6 +108,9 @@ class PostDAOPickle(PostDAO):
         else:
 			#remove the post from the dictionary
             self.posts.pop(key) #pop removes the key-value from the dictionary
+
+            if self.autosave:
+                self.store_posts()
 
             return True
 
