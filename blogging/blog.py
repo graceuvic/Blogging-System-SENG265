@@ -12,9 +12,8 @@ class Blog:
 		self.name = n #name of the blog
 		self.url = u #blog URL
 		self.email = e #users email
-#		self.posts = {} #dictionary to store posts (key: code, value: Post object)
 		self.posts = PostDAOPickle(self)
-		self.post_count = 0
+		self.post_count = len(self.posts.list_posts())
 
 
 	#Purpose: checks equality between two blog instances; Parameters: other(Blog) - another Blog object; Returns: bool - True if both have same id, name, url, and email, false otherwise

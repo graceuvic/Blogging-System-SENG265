@@ -42,6 +42,7 @@ class PostDAOPickle(PostDAO):
 
         return self.posts.get(post.code)
 
+    #Saves posts dictionary into a .dat file
     def store_posts(self):
         with open(self.filename, 'wb') as file:
             dump(self.posts, file)
