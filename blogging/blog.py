@@ -29,13 +29,13 @@ class Blog:
 	#Purpose: returns a readable str representing the Blog; Returns: str - formatted
 	def __str__(self):
 
-		return f"Blog[{self.id}] '{self.name}'"
+		return f"Blog ID: {self.id}, Name: '{self.name}', URL: {self.url}, Email: {self.email}"
 
 
 	#Purpose: returns same as __str__ for debugging; Returns: str - same formatted str
 	def __repr__(self):
 
-		return self.__str__()
+		return f"Blog(id = {self.id!r}, name = {self.name!r}, url = {self.url!r}, email = {self.email!r}, post_count = {self.post_count})"
 
 
 	#Purpose: search for a post in the blog by its unique code; Parameters: code - represents the unique identifier of the post; Returns: the Post object if found, otherwise returns None

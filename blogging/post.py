@@ -34,7 +34,7 @@ class Post:
 	#Purpose: returns a representation of the post for debugging; Returns: str - same as __str__ output
 	def __repr__(self):
 
-		return self.__str__()
+		return f"Post(code = {self.code}, title = {self.title!r}, text = {self.text!r}, creation = {self.creation!r}, update = {self.update!r})"
 
 
 	#Purpose: updates title and/or text of post, also refreshes the update timestamp; Parameters: title(str) - new title for the post, if none the title does not change, text(str) - new text for the post, if none the text does not change; Returns: None
