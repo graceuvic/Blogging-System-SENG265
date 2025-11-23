@@ -94,6 +94,27 @@ class BloggingGUI(QMainWindow):
 
     def logout_button_clicked(self) -> None:
 
+        try:
+
+            self.controller.logout()
+
+        except Exception:
+
+            pass
+
+        self._logged_in = False
+        QMessageBox.information(self, "Logout", "You have been logged out.")
+
+        self.text_username.setEnabled(True)
+        self.text_password.setEnabled(True)
+        self.button_login.setEnabled(True)
+        self.button_logout.setEnabled(False)
+
+        self.text_username.setText("")
+        self.text_password.setText("")
+
+        self.set_blog_post_widgets_enabled(False)
+
 
 def main():
     app = QApplication(sys.argv)
