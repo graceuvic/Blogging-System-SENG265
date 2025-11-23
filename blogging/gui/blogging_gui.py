@@ -61,6 +61,18 @@ class BloggingGUI(QMainWindow):
         self.set_blog_post_widgets_enabled(False)
 
 
+    def set_blog_post_widgets_enabled(self, enabled: bool) -> None:
+
+        pass
+
+
+    def login_button_clicked(self) -> None:
+
+
+
+    def logout_button_clicked(self) -> None:
+
+
 def main():
     app = QApplication(sys.argv)
     window = BloggingGUI()
