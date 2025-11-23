@@ -1,7 +1,10 @@
 import sys
 from blogging.configuration import Configuration
+
+from blogging.controller import Controller #added
+
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QMainWindow
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout
 
 class BloggingGUI(QMainWindow):
 
@@ -36,7 +39,6 @@ class BloggingGUI(QMainWindow):
 
         self.button_login = QPushButton("Login")
         self.button_logout = QPushButton("Logout")
-        self.button_layout.setEnabled(False)
 
         login_layout.addWidget(label_username)
         login_layout.addWidget(self.text_username)
@@ -46,6 +48,9 @@ class BloggingGUI(QMainWindow):
         login_layout.addWidget(self.button_logout)
 
 #MAIN LAYOUT
+
+        main_layout = QVBoxLayout()
+        main_layout.addLayout(login_layout)
 
         #TODO: add blog/post widgets below
             #main_layout.addWidget(self.blog_table_view)
