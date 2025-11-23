@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdi
 
 class BloggingGUI(QMainWindow):
 
+    #Purpose: set up config for autosave, create controller to interact with model, initalize gui state, build all widgets/layouts with calls
     def __init__(self):
 
         #Given code section
@@ -17,29 +18,30 @@ class BloggingGUI(QMainWindow):
         self.configuration.__class__.autosave = True
         # Continue here with your code!
 
-        self.controller = Controller()
+        self.controller = Controller() #controller handles login/logout, also blog/post interactions
 
-        self.setWindowTitle("Blogging System")
+        self.setWindowTitle("Blogging System") #window title for the GUI
 
-        self._logged_in = False
+        self._logged_in = False #track whether a user is currently logged in
 
-        self._init_ui()
+        self._init_ui() #build the login interface and connect signals
 
 
+    #Purpose: build and initalize login part of GUI, create all widgets for user login, arrage widgets in horizontal and vertical layouts, set central widget off main window, connect login/logout buttons to their respective slot methods, disable blog/post widgets until user successfully logs in
     def _init_ui(self) -> None: #setting up the login UI and main layout
 
         login_layout = QHBoxLayout()
 
         label_username = QLabel("Username")
-        self.text_username = QLineEdit()
+        self.text_username = QLineEdit() #input field for username
 
         label_password = QLabel("Password")
-        self.text_password = QLineEdit()
-        self.text_password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.text_password = QLineEdit() #input field for password
+        self.text_password.setEchoMode(QLineEdit.EchoMode.Password) #masks the password input
 
         self.button_login = QPushButton("Login")
         self.button_logout = QPushButton("Logout")
-
+        #add login widgets side-by-side
         login_layout.addWidget(label_username)
         login_layout.addWidget(self.text_username)
         login_layout.addWidget(label_password)
@@ -56,13 +58,14 @@ class BloggingGUI(QMainWindow):
             #main_layout.addWidget(self.blog_table_view)
             #main_layout.addWidget(self.posts_plain_text)
 
+        #set layout into a central widget
         central = QWidget()
         central.setLayout(main_layout)
         self.setCentralWidget(central)
-
+        #connect login/logout buttons to their slots
         self.button_login.clicked.connect(self.login_button_clicked)
         self.button_logout.clicked.connect(self.logout_button_clicked)
-
+        #disable blog/post UI parts until login
         self.set_blog_post_widgets_enabled(False)
 
 
@@ -71,18 +74,19 @@ class BloggingGUI(QMainWindow):
         pass
 
 
+    #Purpose: handle login attemp when the Login button is clicked
     def login_button_clicked(self) -> None:
-
+        #get trimmed username and password text from input fields
         username = self.text_username.text().strip()
         password = self.text_password.text().strip()
-
+        #ask controller to validate credentials
         success = self.controller.login(username, password)
 
         if success:
-
+            #mark current session as logged in
             self._logged_in = True
             QMessageBox.information(self, "Login", "Login successful.")
-
+            #disable login inputs, enable logout and other gui parts
             self.text_username.setEnabled(False)
             self.text_password.setEnabled(False)
             self.button_login.setEnabled(False)
@@ -90,34 +94,35 @@ class BloggingGUI(QMainWindow):
             self.set_blog_post_widgets_enabled(True)
 
         else:
-
+            #show error and clear the username and password fields
             QMessageBox.warning(self, "Login Failed", "Invalid username or password.")
 
             self.text_username.setText("")
             self.text_password.setText("")
 
 
+    #Purpose: handle logout action when the Logout button is clicked
     def logout_button_clicked(self) -> None:
-
+        #attempt controller logout
         try:
 
             self.controller.logout()
 
         except Exception:
-
+            #ignore controller logout issues, gui still resets properly
             pass
-
+        #update internal state, and tells user
         self._logged_in = False
         QMessageBox.information(self, "Logout", "You have been logged out.")
-
+        #re-enable login inputs and disable logout button
         self.text_username.setEnabled(True)
         self.text_password.setEnabled(True)
         self.button_login.setEnabled(True)
         self.button_logout.setEnabled(False)
-
+        #clear login fields
         self.text_username.setText("")
         self.text_password.setText("")
-
+        #disable blog/post widgets, until next successful login
         self.set_blog_post_widgets_enabled(False)
 
 
