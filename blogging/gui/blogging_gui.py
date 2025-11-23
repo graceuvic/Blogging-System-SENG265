@@ -68,6 +68,28 @@ class BloggingGUI(QMainWindow):
 
     def login_button_clicked(self) -> None:
 
+        username = self.text_username.text().strip()
+        password = self.text_password.text().strip()
+
+        success = self.controller.login(username, password)
+
+        if success:
+
+            self._logged_in = True
+            QMessageBox.information(self, "Login", "Login successful.")
+
+            self.text_username.setEnabled(False)
+            self.text_password.setEnabled(False)
+            self.button_login.setEnabled(False)
+            self.button_logout.setEnabled(True)
+            self.set_blog_post_widgets_enabled(True)
+
+        else:
+
+            QMessageBox.warning(self, "Login Failed", "Invalid username or password.")
+
+            self.text_username.setText("")
+            self.text_password.setText("")
 
 
     def logout_button_clicked(self) -> None:
