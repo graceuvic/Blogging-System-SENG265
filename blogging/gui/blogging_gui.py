@@ -42,13 +42,17 @@ class BloggingGUI(QMainWindow):
         self.text_password.setEchoMode(QLineEdit.EchoMode.Password) #masks the password input
 
         self.button_login = QPushButton("Login")
+        self.button_quit = QPushButton("Quit")
 
         #add login widgets side-by-side
         login_layout.addWidget(label_username)
         login_layout.addWidget(self.text_username)
+
         login_layout.addWidget(label_password)
         login_layout.addWidget(self.text_password)
+
         login_layout.addWidget(self.button_login)
+        login_layout.addWidget(self.button_quit)
 
 #MAIN LAYOUT
 
@@ -90,6 +94,7 @@ class BloggingGUI(QMainWindow):
         self.setCentralWidget(central)
         #connect login/logout buttons to their slots
         self.button_login.clicked.connect(self.login_button_clicked)
+        self.button_quit.clicked.connect(self.quit_button_clicked)
         self.button_logout.clicked.connect(self.logout_button_clicked)
         #disable blog/post UI parts until login
         self.set_blog_post_widgets_enabled(False)
@@ -157,6 +162,11 @@ class BloggingGUI(QMainWindow):
         self.text_password.setText("")
         #disable blog/post widgets, until next successful login
         self.set_blog_post_widgets_enabled(False)
+
+
+    def quit_button_clicked(self) -> None:
+
+        QApplication.quit()
 
 
 def main():
