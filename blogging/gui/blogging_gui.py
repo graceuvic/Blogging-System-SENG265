@@ -51,8 +51,37 @@ class BloggingGUI(QMainWindow):
 
 #MAIN LAYOUT
 
+       self.menu_widget = QWidget()
+       menu_layout = QVBoxLayout(self.menu_widget)
+
+       self.button_add_blog = QPushButton("Add New Blog")
+       self.button_search_blog_id = QPushButton("Search Blog by ID")
+       self.button_search_blog_name = QPushButton("Search Blogs by Name")
+       self.button_change_blog = QPushButton("Change Blog Data")
+       self.button_remove_blog = QPushButton("Delete Blog")
+       self.button_list_blogs = QPushButton("List All Blogs")
+       self.button_edit_blog = QPushButton("Edit Blog")
+       self.button_logout = QPushButton("Logout")
+
+       menu_layout.addWidget(self.button_add_blog, 0, 0)
+       menu_layout.addWidget(self.button_search_blog_id, 0, 1)
+
+       menu_layout.addWidget(self.button_search_blog_name, 1, 0)
+       menu_layout.addWidget(self.button_change_blog, 1, 1)
+
+       menu_layout.addWidget(self.button_remove_blog, 2, 0)
+       menu_layout.addWidget(self.button_list_blogs, 2, 1)
+
+       menu_layout.addWidget(self.button_edit_blog, 3, 0)
+       menu_layout.addWidget(self.button_logout, 3, 1)
+
+#########
+
         main_layout = QVBoxLayout()
         main_layout.addLayout(login_layout)
+        main_layout.addWidget(self.menu_widget) #TESTING IF WORKS
+
+        self.menu_widget.hide() #TESTING IF WORKS
 
         #TODO: add blog/post widgets below
             #main_layout.addWidget(self.blog_table_view)
