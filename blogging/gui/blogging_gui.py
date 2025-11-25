@@ -4,7 +4,7 @@ from blogging.configuration import Configuration
 from blogging.controller import Controller #added
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout
 
 class BloggingGUI(QMainWindow):
 
@@ -30,7 +30,9 @@ class BloggingGUI(QMainWindow):
     #Purpose: build and initalize login part of GUI, create all widgets for user login, arrage widgets in horizontal and vertical layouts, set central widget off main window, connect login/logout buttons to their respective slot methods, disable blog/post widgets until user successfully logs in
     def _init_ui(self) -> None: #setting up the login UI and main layout
 
-        login_layout = QHBoxLayout()
+        self.login_widget = QWidget()
+
+        login_layout = QHBoxLayout(self.login_widget)
 
         label_username = QLabel("Username")
         self.text_username = QLineEdit() #input field for username
@@ -40,52 +42,47 @@ class BloggingGUI(QMainWindow):
         self.text_password.setEchoMode(QLineEdit.EchoMode.Password) #masks the password input
 
         self.button_login = QPushButton("Login")
-        self.button_logout = QPushButton("Logout")
+
         #add login widgets side-by-side
         login_layout.addWidget(label_username)
         login_layout.addWidget(self.text_username)
         login_layout.addWidget(label_password)
         login_layout.addWidget(self.text_password)
         login_layout.addWidget(self.button_login)
-        login_layout.addWidget(self.button_logout)
 
 #MAIN LAYOUT
 
-       self.menu_widget = QWidget()
-       menu_layout = QVBoxLayout(self.menu_widget)
+        self.menu_widget = QWidget()
+        menu_layout = QGridLayout(self.menu_widget)
 
-       self.button_add_blog = QPushButton("Add New Blog")
-       self.button_search_blog_id = QPushButton("Search Blog by ID")
-       self.button_search_blog_name = QPushButton("Search Blogs by Name")
-       self.button_change_blog = QPushButton("Change Blog Data")
-       self.button_remove_blog = QPushButton("Delete Blog")
-       self.button_list_blogs = QPushButton("List All Blogs")
-       self.button_edit_blog = QPushButton("Edit Blog")
-       self.button_logout = QPushButton("Logout")
+        self.button_add_blog = QPushButton("Add New Blog")
+        self.button_search_blog_id = QPushButton("Search Blog by ID")
+        self.button_search_blog_name = QPushButton("Search Blogs by Name")
+        self.button_change_blog = QPushButton("Change Blog Data")
+        self.button_remove_blog = QPushButton("Delete Blog")
+        self.button_list_blogs = QPushButton("List All Blogs")
+        self.button_edit_blog = QPushButton("Edit Blog")
+        self.button_logout = QPushButton("Logout")
 
-       menu_layout.addWidget(self.button_add_blog, 0, 0)
-       menu_layout.addWidget(self.button_search_blog_id, 0, 1)
+        menu_layout.addWidget(self.button_add_blog, 0, 0)
+        menu_layout.addWidget(self.button_search_blog_id, 0, 1)
 
-       menu_layout.addWidget(self.button_search_blog_name, 1, 0)
-       menu_layout.addWidget(self.button_change_blog, 1, 1)
+        menu_layout.addWidget(self.button_search_blog_name, 1, 0)
+        menu_layout.addWidget(self.button_change_blog, 1, 1)
 
-       menu_layout.addWidget(self.button_remove_blog, 2, 0)
-       menu_layout.addWidget(self.button_list_blogs, 2, 1)
+        menu_layout.addWidget(self.button_remove_blog, 2, 0)
+        menu_layout.addWidget(self.button_list_blogs, 2, 1)
 
-       menu_layout.addWidget(self.button_edit_blog, 3, 0)
-       menu_layout.addWidget(self.button_logout, 3, 1)
-
-#########
+        menu_layout.addWidget(self.button_edit_blog, 3, 0)
+        menu_layout.addWidget(self.button_logout, 3, 1)
 
         main_layout = QVBoxLayout()
-        main_layout.addLayout(login_layout)
-        main_layout.addWidget(self.menu_widget) #TESTING IF WORKS
 
-        self.menu_widget.hide() #TESTING IF WORKS
+        main_layout.addWidget(self.login_widget)
 
-        #TODO: add blog/post widgets below
-            #main_layout.addWidget(self.blog_table_view)
-            #main_layout.addWidget(self.posts_plain_text)
+        main_layout.addWidget(self.menu_widget)
+
+        self.menu_widget.hide()
 
         #set layout into a central widget
         central = QWidget()
@@ -109,17 +106,23 @@ class BloggingGUI(QMainWindow):
         username = self.text_username.text().strip()
         password = self.text_password.text().strip()
         #ask controller to validate credentials
-        success = self.controller.login(username, password)
+        try:
+            success = self.controller.login(username, password)
+        except Exception as e:
+            QMessageBox.warning(self, "Login Failed", "Invalid Username or Password")
+            self.text_username.setText("")
+            self.text_password.setText("")
+            return
+
 
         if success:
             #mark current session as logged in
             self._logged_in = True
             QMessageBox.information(self, "Login", "Login successful.")
-            #disable login inputs, enable logout and other gui parts
-            self.text_username.setEnabled(False)
-            self.text_password.setEnabled(False)
-            self.button_login.setEnabled(False)
-            self.button_logout.setEnabled(True)
+
+            self.login_widget.hide()
+            self.menu_widget.show()
+
             self.set_blog_post_widgets_enabled(True)
 
         else:
@@ -144,10 +147,11 @@ class BloggingGUI(QMainWindow):
         self._logged_in = False
         QMessageBox.information(self, "Logout", "You have been logged out.")
         #re-enable login inputs and disable logout button
+        self.menu_widget.hide()
+        self.login_widget.show()
+
         self.text_username.setEnabled(True)
         self.text_password.setEnabled(True)
-        self.button_login.setEnabled(True)
-        self.button_logout.setEnabled(False)
         #clear login fields
         self.text_username.setText("")
         self.text_password.setText("")
