@@ -4,7 +4,7 @@ from datetime import datetime
 class Post:
 
 	#Purpose: initializes a new Post instance; Parameters: code(int) - unique identifier for the post, title(str) - title of the post, text(str) - content of the post, creation - creation timestamp (should default to current time), update - update timestamp (should default to creation time); Returns: None
-	def __init__(self, code, title, text, creation = None, update = None):
+	def __init__(self, code, title, text, creation_time = None, update_time = None):
 
 		self.code = code #assign unique code to the post
 
@@ -14,9 +14,9 @@ class Post:
 
 		now = datetime.now() #get current time
 
-		self.creation = creation if creation else now #if creation time given, use, otherwise use current time
+		self.creation_time = creation_time if creation_time else now #if creation time given, use, otherwise use current time
 
-		self.update = update if update else self.creation #if update time given, use, otherwise set to creation time
+		self.update_time = update_time if update_time else self.creation_time #if update time given, use, otherwise set to creation time
 
 
 	#Purpose: checks equality between this post and another post; Parameters: other(Post) - another post instance to compare; Returns: bool - true if same code, title, and text, false otherwise
@@ -58,3 +58,4 @@ class Post:
 		q = query.lower() #convert query to lowercase (compare is case sensitive)
 
 		return q in self.title.lower() or q in self.text.lower() #return true if query appears
+
