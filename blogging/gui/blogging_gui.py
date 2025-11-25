@@ -4,7 +4,7 @@ from blogging.configuration import Configuration
 from blogging.controller import Controller #added
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout, QInputDialog
 
 class BloggingGUI(QMainWindow):
 
@@ -80,13 +80,33 @@ class BloggingGUI(QMainWindow):
         menu_layout.addWidget(self.button_edit_blog, 3, 0)
         menu_layout.addWidget(self.button_logout, 3, 1)
 
+        self.edit_blog_widget = QWidget()
+        edit_layout = QGridLayout(self.edit_blog_widget)
+
+        self.button_add_post = QPushButton("Add Post")
+        self.button_retrieve_posts = QPushButton("Search Posts by Content")
+        self.button_change_post = QPushButton("Change Post")
+        self.button_remove_post = QPushButton("Remove Post")
+        self.button_list_full_blog = QPushButton("List All Posts")
+        self.button_finish_edit = QPushButton("Finish Editing Blog")
+
+        edit_layout.addWidget(self.button_add_post, 0, 0)
+        edit_layout.addWidget(self.button_retrieve_posts, 0, 1)
+        edit_layout.addWidget(self.button_change_post, 1, 0)
+        edit_layout.addWidget(self.button_remove_post, 1, 1)
+        edit_layout.addWidget(self.button_list_full_blog, 2, 0)
+        edit_layout.addWidget(self.button_finish_edit, 2, 1)
+
         main_layout = QVBoxLayout()
 
         main_layout.addWidget(self.login_widget)
 
         main_layout.addWidget(self.menu_widget)
 
+        main_layout.addWidget(self.edit_blog_widget)
+
         self.menu_widget.hide()
+        self.edit_blog_widget.hide()
 
         #set layout into a central widget
         central = QWidget()
@@ -96,6 +116,9 @@ class BloggingGUI(QMainWindow):
         self.button_login.clicked.connect(self.login_button_clicked)
         self.button_quit.clicked.connect(self.quit_button_clicked)
         self.button_logout.clicked.connect(self.logout_button_clicked)
+        self.button_edit_blog.clicked.connect(self.edit_blog_button_clicked)
+        self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
+
         #disable blog/post UI parts until login
         self.set_blog_post_widgets_enabled(False)
 
@@ -153,6 +176,7 @@ class BloggingGUI(QMainWindow):
         QMessageBox.information(self, "Logout", "You have been logged out.")
         #re-enable login inputs and disable logout button
         self.menu_widget.hide()
+        self.edit_blog_widget.hide()
         self.login_widget.show()
 
         self.text_username.setEnabled(True)
@@ -167,6 +191,33 @@ class BloggingGUI(QMainWindow):
     def quit_button_clicked(self) -> None:
 
         QApplication.quit()
+
+
+    def edit_blog_button_clicked(self) -> None:
+
+        id, ok = QInputDialog.getInt(self, "Edit Blog", "Enter the Blog ID:")
+        if not ok:
+            return
+
+        blog = self.controller.search_blog(id)
+
+        if blog is None:
+            QMessageBox.information(self, "Edit Blog", f"There is no blog registered with ID {id}")
+
+        else:
+            self.current_blog = blog
+            self.menu_widget.hide()
+            self.edit_blog_widget.show()
+
+
+    def finish_editing_blog_clicked(self) -> None:
+
+        if hasattr(self, "current_blog"):
+            self.current_blog = None
+
+        self.edit_blog_widget.hide()
+        self.menu_widget.show()
+
 
 
 def main():
