@@ -118,6 +118,7 @@ class BloggingGUI(QMainWindow):
         self.button_logout.clicked.connect(self.logout_button_clicked)
         self.button_edit_blog.clicked.connect(self.edit_blog_button_clicked)
         self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
+        self.button_add_blog.clicked.connect(self.add_blog_button_clicked)
 
         #disable blog/post UI parts until login
         self.set_blog_post_widgets_enabled(False)
@@ -217,6 +218,41 @@ class BloggingGUI(QMainWindow):
 
         self.edit_blog_widget.hide()
         self.menu_widget.show()
+
+
+    def add_blog_button_clicked(self) -> None:
+
+        id, ok = QInputDialog.getInt(self, "Add New Blog", "Enter the Blog ID:")
+        if not ok:
+
+            return
+
+        name, ok = QInputDialog.getText(self, "Add New Blog", "Enter the Blog Name")
+        if not ok:
+
+            return
+
+        url, ok = QInputDialog.getText(self, "Add New Blog", "Enter the Blog URL:")
+        if not ok:
+            return
+
+        email, ok = QInputDialog.getText(self, "Add New Blog", "Enter the Blog Email:")
+        if not ok:
+            return
+
+        existing_blog = self.controller.search_blog(id)
+        if existing_blog is not None:
+            QMessageBox.information(self, "Add New Blog", f"There is a blog already registered with ID {id}")
+
+            return
+        try:
+            self.controller.create_blog(id, name, url, email)
+
+        except Exception as e:
+            QMessageBox.warning(self, "Add New Blog", f"Error adding blog: {e}")
+
+            return
+        QMessageBox.information(self, "Add New Blog", "Blog Added to the System")
 
 
 
