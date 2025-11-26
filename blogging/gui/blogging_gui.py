@@ -4,7 +4,7 @@ from blogging.configuration import Configuration
 from blogging.controller import Controller #added
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout, QInputDialog, QTableView
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout, QInputDialog, QTableView, QPlainTextEdit
 
 from PyQt6.QtGui import QStandardItemModel, QStandardItem
 
@@ -25,6 +25,10 @@ class BloggingGUI(QMainWindow):
         self.setWindowTitle("Blogging System") #window title for the GUI
 
         self._logged_in = False #track whether a user is currently logged in
+
+        self.current_blog = None
+
+        self._blogs_cache = []
 
         self._init_ui() #build the login interface and connect signals
 
@@ -82,15 +86,10 @@ class BloggingGUI(QMainWindow):
         self.button_logout = QPushButton("Logout")
 
         buttons_layout.addWidget(self.button_add_blog)
-        self.button_add_blog.setMinimumWidth(160)
-
         buttons_layout.addWidget(self.button_search_blog_id)
-
         buttons_layout.addWidget(self.button_search_blog_name)
         buttons_layout.addWidget(self.button_change_blog)
-
         buttons_layout.addWidget(self.button_remove_blog)
-
         buttons_layout.addWidget(self.button_edit_blog)
         buttons_layout.addWidget(self.button_logout)
 
@@ -100,21 +99,35 @@ class BloggingGUI(QMainWindow):
         menu_layout.addLayout(buttons_layout)
 
         self.edit_blog_widget = QWidget()
-        edit_layout = QGridLayout(self.edit_blog_widget)
+        post_menu_layout = QHBoxLayout(self.edit_blog_widget)
+
+        posts_layout = QVBoxLayout()
+        self.posts_label = QLabel("Posts for Selected Blog")
+        self.posts_plain_text = QPlainTextEdit()
+        self.posts_plain_text.setReadOnly(True)
+
+        posts_layout.addWidget(self.posts_label)
+        posts_layout.addWidget(self.posts_plain_text)
+
+        post_buttons_layout = QVBoxLayout()
+
 
         self.button_add_post = QPushButton("Add Post")
         self.button_retrieve_posts = QPushButton("Search Posts by Content")
         self.button_change_post = QPushButton("Change Post")
         self.button_remove_post = QPushButton("Remove Post")
-        self.button_list_full_blog = QPushButton("List All Posts")
         self.button_finish_edit = QPushButton("Finish Editing Blog")
 
-        edit_layout.addWidget(self.button_add_post, 0, 0)
-        edit_layout.addWidget(self.button_retrieve_posts, 0, 1)
-        edit_layout.addWidget(self.button_change_post, 1, 0)
-        edit_layout.addWidget(self.button_remove_post, 1, 1)
-        edit_layout.addWidget(self.button_list_full_blog, 2, 0)
-        edit_layout.addWidget(self.button_finish_edit, 2, 1)
+        post_buttons_layout.addWidget(self.button_add_post)
+        post_buttons_layout.addWidget(self.button_retrieve_posts)
+        post_buttons_layout.addWidget(self.button_change_post)
+        post_buttons_layout.addWidget(self.button_remove_post)
+        post_buttons_layout.addWidget(self.button_finish_edit)
+
+        post_buttons_layout.addStretch()
+
+        post_menu_layout.addLayout(posts_layout)
+        post_menu_layout.addLayout(post_buttons_layout)
 
         main_layout = QVBoxLayout()
 
@@ -139,6 +152,8 @@ class BloggingGUI(QMainWindow):
         self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
         self.button_add_blog.clicked.connect(self.add_blog_button_clicked)
 
+        self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
+
         #disable blog/post UI parts until login
         self.set_blog_post_widgets_enabled(False)
 
@@ -151,6 +166,7 @@ class BloggingGUI(QMainWindow):
     def refresh_blog_table(self) -> None:
 
         model = QStandardItemModel()
+        self._blogs_cache = []
 
         try:
             blogs = self.controller.list_blogs()
@@ -167,6 +183,7 @@ class BloggingGUI(QMainWindow):
             model.appendRow(item)
 
         else:
+            self._blogs_cache = blogs
 
             model.setColumnCount(4)
             model.setHorizontalHeaderLabels(["ID", "Name", "URL", "Email"])
@@ -182,6 +199,38 @@ class BloggingGUI(QMainWindow):
 
         self.blog_table_view.setModel(model)
         self.blog_table_view.resizeColumnsToContents()
+
+
+
+    def load_posts_for_current_blog(self) -> None:
+
+        self.posts_plain_text.clear()
+
+        if not self.current_blog:
+            self.posts_plain_text.setPlainText("No blog selected.")
+            return
+
+        self.posts_label.setText(f"Posts for blog ID {self.current_blog.id}")
+
+        try:
+            posts = self.controller.list_posts(self.current_blog.id)
+
+        except Exception:
+            posts = []
+
+        if not posts:
+            self.posts_plain_text.setPlainText("No posts available for this blog. Try adding one!")
+            return
+
+        lines = []
+        for post in posts:
+
+            lines.append(f"Post ID: {post.id}")
+            lines.append(f"Title: {post.title}")
+            lines.append(f"Content:\n{post.text}")
+            lines.append("-" * 40)
+
+        self.posts_plain_text.setPlainText("\n".join(lines))
 
 
     #Purpose: handle login attemp when the Login button is clicked
@@ -251,6 +300,23 @@ class BloggingGUI(QMainWindow):
         QApplication.quit()
 
 
+    def blog_row_double_clicked(self, index) -> None:
+
+        if not self._blogs_cache:
+            return
+
+        row = index.row()
+
+        if row < 0 or row >= len(self._blogs_cache):
+            return
+
+        self.current_blog = self._blogs_cache[row]
+
+        self.menu_widget.hide()
+        self.edit_blog_widget.show()
+        self.load_posts_for_current_blog()
+
+
     def edit_blog_button_clicked(self) -> None:
 
         id, ok = QInputDialog.getInt(self, "Edit Blog", "Enter the Blog ID:")
@@ -261,20 +327,22 @@ class BloggingGUI(QMainWindow):
 
         if blog is None:
             QMessageBox.information(self, "Edit Blog", f"There is no blog registered with ID {id}")
+            return
 
-        else:
-            self.current_blog = blog
-            self.menu_widget.hide()
-            self.edit_blog_widget.show()
+        self.current_blog = blog
+        self.menu_widget.hide()
+        self.edit_blog_widget.show()
+        self.load_posts_for_current_blog()
 
 
     def finish_editing_blog_clicked(self) -> None:
 
-        if hasattr(self, "current_blog"):
-            self.current_blog = None
+        self.current_blog = None
 
         self.edit_blog_widget.hide()
+
         self.menu_widget.show()
+
         self.refresh_blog_table()
 
 
