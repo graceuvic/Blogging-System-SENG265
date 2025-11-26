@@ -66,7 +66,7 @@ class BloggingGUI(QMainWindow):
         menu_layout = QHBoxLayout(self.menu_widget)
 
         blogs_layout = QVBoxLayout()
-        blogs_label = QLabel("Blogs")
+        blogs_label = QLabel("Blogs: Double Click and start Writing!")
         self.blog_table_view = QTableView()
         self.blog_table_view.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
         self.blog_table_view.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -210,7 +210,7 @@ class BloggingGUI(QMainWindow):
             self.posts_plain_text.setPlainText("No blog selected.")
             return
 
-        self.posts_label.setText(f"Posts for blog ID {self.current_blog.id}")
+        self.posts_label.setText(f"Posts for {self.current_blog.name} Blog: ID {self.current_blog.id}")
 
         try:
             posts = self.controller.list_posts(self.current_blog.id)
