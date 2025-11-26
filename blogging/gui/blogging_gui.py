@@ -4,7 +4,9 @@ from blogging.configuration import Configuration
 from blogging.controller import Controller #added
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout, QInputDialog
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QLabel, QLineEdit, QPushButton, QMessageBox, QHBoxLayout, QVBoxLayout, QGridLayout, QInputDialog, QTableView
+
+from PyQt6.QtGui import QStandardItemModel, QStandardItem
 
 class BloggingGUI(QMainWindow):
 
@@ -57,28 +59,45 @@ class BloggingGUI(QMainWindow):
 #MAIN LAYOUT
 
         self.menu_widget = QWidget()
-        menu_layout = QGridLayout(self.menu_widget)
+        menu_layout = QHBoxLayout(self.menu_widget)
+
+        blogs_layout = QVBoxLayout()
+        blogs_label = QLabel("Blogs")
+        self.blog_table_view = QTableView()
+        self.blog_table_view.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
+        self.blog_table_view.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
+        self.blog_table_view.setSelectionMode(QTableView.SelectionMode.SingleSelection)
+        blogs_layout.addWidget(blogs_label)
+        blogs_layout.addWidget(self.blog_table_view)
+
+        buttons_layout = QVBoxLayout()
 
         self.button_add_blog = QPushButton("Add New Blog")
         self.button_search_blog_id = QPushButton("Search Blog by ID")
         self.button_search_blog_name = QPushButton("Search Blogs by Name")
         self.button_change_blog = QPushButton("Change Blog Data")
         self.button_remove_blog = QPushButton("Delete Blog")
-        self.button_list_blogs = QPushButton("List All Blogs")
+
         self.button_edit_blog = QPushButton("Edit Blog")
         self.button_logout = QPushButton("Logout")
 
-        menu_layout.addWidget(self.button_add_blog, 0, 0)
-        menu_layout.addWidget(self.button_search_blog_id, 0, 1)
+        buttons_layout.addWidget(self.button_add_blog)
+        self.button_add_blog.setMinimumWidth(160)
 
-        menu_layout.addWidget(self.button_search_blog_name, 1, 0)
-        menu_layout.addWidget(self.button_change_blog, 1, 1)
+        buttons_layout.addWidget(self.button_search_blog_id)
 
-        menu_layout.addWidget(self.button_remove_blog, 2, 0)
-        menu_layout.addWidget(self.button_list_blogs, 2, 1)
+        buttons_layout.addWidget(self.button_search_blog_name)
+        buttons_layout.addWidget(self.button_change_blog)
 
-        menu_layout.addWidget(self.button_edit_blog, 3, 0)
-        menu_layout.addWidget(self.button_logout, 3, 1)
+        buttons_layout.addWidget(self.button_remove_blog)
+
+        buttons_layout.addWidget(self.button_edit_blog)
+        buttons_layout.addWidget(self.button_logout)
+
+        buttons_layout.addStretch()
+
+        menu_layout.addLayout(blogs_layout)
+        menu_layout.addLayout(buttons_layout)
 
         self.edit_blog_widget = QWidget()
         edit_layout = QGridLayout(self.edit_blog_widget)
@@ -129,6 +148,42 @@ class BloggingGUI(QMainWindow):
         pass
 
 
+    def refresh_blog_table(self) -> None:
+
+        model = QStandardItemModel()
+
+        try:
+            blogs = self.controller.list_blogs()
+
+        except Exception:
+            blogs = []
+
+        if not blogs:
+
+            model.setColumnCount(1)
+            model.setHorizontalHeaderLabels(["Blogs"])
+            item = QStandardItem("No Blogs Available, try making one!")
+            item.setEditable(False)
+            model.appendRow(item)
+
+        else:
+
+            model.setColumnCount(4)
+            model.setHorizontalHeaderLabels(["ID", "Name", "URL", "Email"])
+
+            for blog in blogs:
+
+                row_items = [QStandardItem(str(blog.id)), QStandardItem(str(blog.name)), QStandardItem(str(blog.url)), QStandardItem(str(blog.email))]
+                for item in row_items:
+
+                    item.setEditable(False)
+
+                model.appendRow(row_items)
+
+        self.blog_table_view.setModel(model)
+        self.blog_table_view.resizeColumnsToContents()
+
+
     #Purpose: handle login attemp when the Login button is clicked
     def login_button_clicked(self) -> None:
         #get trimmed username and password text from input fields
@@ -137,12 +192,12 @@ class BloggingGUI(QMainWindow):
         #ask controller to validate credentials
         try:
             success = self.controller.login(username, password)
+
         except Exception as e:
             QMessageBox.warning(self, "Login Failed", "Invalid Username or Password")
             self.text_username.setText("")
             self.text_password.setText("")
             return
-
 
         if success:
             #mark current session as logged in
@@ -151,6 +206,8 @@ class BloggingGUI(QMainWindow):
 
             self.login_widget.hide()
             self.menu_widget.show()
+
+            self.refresh_blog_table()
 
             self.set_blog_post_widgets_enabled(True)
 
@@ -218,6 +275,7 @@ class BloggingGUI(QMainWindow):
 
         self.edit_blog_widget.hide()
         self.menu_widget.show()
+        self.refresh_blog_table()
 
 
     def add_blog_button_clicked(self) -> None:
@@ -252,8 +310,9 @@ class BloggingGUI(QMainWindow):
             QMessageBox.warning(self, "Add New Blog", f"Error adding blog: {e}")
 
             return
-        QMessageBox.information(self, "Add New Blog", "Blog Added to the System")
 
+        QMessageBox.information(self, "Add New Blog", "Blog Added to the System")
+        self.refresh_blog_table()
 
 
 def main():
