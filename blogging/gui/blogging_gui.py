@@ -151,6 +151,7 @@ class BloggingGUI(QMainWindow):
         self.button_edit_blog.clicked.connect(self.edit_blog_button_clicked)
         self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
         self.button_add_blog.clicked.connect(self.add_blog_button_clicked)
+        self.button_add_post.clicked.connect(self.add_post_button_clicked)
 
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
 
@@ -213,7 +214,7 @@ class BloggingGUI(QMainWindow):
         self.posts_label.setText(f"Posts for {self.current_blog.name} Blog: ID {self.current_blog.id}")
 
         try:
-            posts = self.controller.list_posts(self.current_blog.id)
+            posts = self.controller.list_posts()
 
         except Exception:
             posts = []
@@ -225,7 +226,7 @@ class BloggingGUI(QMainWindow):
         lines = []
         for post in posts:
 
-            lines.append(f"Post ID: {post.id}")
+            lines.append(f"Post ID: {post.code}")
             lines.append(f"Title: {post.title}")
             lines.append(f"Content:\n{post.text}")
             lines.append("-" * 40)
@@ -312,6 +313,8 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = self._blogs_cache[row]
 
+        self.controller.current = self.current_blog
+
         self.menu_widget.hide()
         self.edit_blog_widget.show()
         self.load_posts_for_current_blog()
@@ -330,6 +333,9 @@ class BloggingGUI(QMainWindow):
             return
 
         self.current_blog = blog
+
+        self.controller.current = blog
+
         self.menu_widget.hide()
         self.edit_blog_widget.show()
         self.load_posts_for_current_blog()
@@ -381,6 +387,39 @@ class BloggingGUI(QMainWindow):
 
         QMessageBox.information(self, "Add New Blog", "Blog Added to the System")
         self.refresh_blog_table()
+
+
+    def add_post_button_clicked(self) -> None:
+
+        if not self.current_blog:
+            QMessageBox.information(self, "Add Post", "No blog is currently selected.")
+            return
+
+        title, ok = QInputDialog.getText(self, "Add Post", "Enter the Post Title:")
+        if not ok or not title.strip():
+            return
+
+        title = title.strip()
+
+        content, ok = QInputDialog.getMultiLineText(self, "Add Post", "Enter the Post Content:")
+
+        if not ok or not content.strip():
+            return
+
+        content = content.strip()
+
+        try:
+            self.controller.create_post(title, content)
+
+        except Exception as e:
+
+            QMessageBox.warning(self, "Add Post", f"Error adding post: {e}")
+            return
+
+        QMessageBox.information(self, "Add Post", "Post added successfully.")
+
+        self.load_posts_for_current_blog()
+
 
 
 def main():
