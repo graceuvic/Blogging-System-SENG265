@@ -161,7 +161,20 @@ class BloggingGUI(QMainWindow):
 
     def set_blog_post_widgets_enabled(self, enabled: bool) -> None:
 
-        pass
+        self.menu_widget.setEnabled(enabled)
+        self.edit_blog_widget.setEnabled(enabled)
+        self.blog_table_view.setEnabled(enabled)
+        self.button_add_blog.setEnabled(enabled)
+        self.button_search_blog_id.setEnabled(enabled)
+        self.button_search_blog_name.setEnabled(enabled)
+        self.button_change_blog.setEnabled(enabled)
+        self.button_remove_blog.setEnabled(enabled)
+        self.button_edit_blog.setEnabled(enabled)
+        self.button_add_post.setEnabled(enabled)
+        self.button_retrieve_posts.setEnabled(enabled)
+        self.button_change_post.setEnabled(enabled)
+        self.button_remove_post.setEnabled(enabled)
+        self.button_finish_edit.setEnabled(enabled)
 
 
     def refresh_blog_table(self) -> None:
@@ -313,7 +326,12 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = self._blogs_cache[row]
 
-        self.controller.current = self.current_blog
+        try:
+            self.controller.set_current_blog(self.current_blog.id)
+
+        except Exception as e:
+            QMessageBox.warning(self, "Set Current Blog", f"Error: {e}")
+            return
 
         self.menu_widget.hide()
         self.edit_blog_widget.show()
@@ -334,7 +352,11 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = blog
 
-        self.controller.current = blog
+        try:
+            self.controller.set_current_blog(id)
+
+        except Exception as e:
+            QMessageBox.warning(self, "Edit Blog", f"Error setting current blog: {e}")
 
         self.menu_widget.hide()
         self.edit_blog_widget.show()
@@ -344,6 +366,12 @@ class BloggingGUI(QMainWindow):
     def finish_editing_blog_clicked(self) -> None:
 
         self.current_blog = None
+
+        try:
+            self.controller.unset_current_blog()
+
+        except Exception:
+            pass
 
         self.edit_blog_widget.hide()
 
