@@ -76,6 +76,7 @@ class BloggingGUI(QMainWindow):
 
         buttons_layout = QVBoxLayout()
 
+        #Create buttons
         self.button_add_blog = QPushButton("Add New Blog")
         self.button_search_blog_id = QPushButton("Search Blog by ID")
         self.button_search_blog_name = QPushButton("Search Blogs by Name")
@@ -85,6 +86,9 @@ class BloggingGUI(QMainWindow):
         self.button_edit_blog = QPushButton("Edit Blog")
         self.button_logout = QPushButton("Logout")
 
+        self.button_back = QPushButton("Back")
+
+        #Add buttons to layout
         buttons_layout.addWidget(self.button_add_blog)
         buttons_layout.addWidget(self.button_search_blog_id)
         buttons_layout.addWidget(self.button_search_blog_name)
@@ -92,6 +96,7 @@ class BloggingGUI(QMainWindow):
         buttons_layout.addWidget(self.button_remove_blog)
         buttons_layout.addWidget(self.button_edit_blog)
         buttons_layout.addWidget(self.button_logout)
+        buttons_layout.addWidget(self.button_back)
 
         buttons_layout.addStretch()
 
@@ -139,12 +144,13 @@ class BloggingGUI(QMainWindow):
 
         self.menu_widget.hide()
         self.edit_blog_widget.hide()
+        self.button_back.hide() #Only want this visible when a search is up
 
         #set layout into a central widget
         central = QWidget()
         central.setLayout(main_layout)
         self.setCentralWidget(central)
-        #connect login/logout buttons to their slots
+        #connect buttons to their slots
         self.button_login.clicked.connect(self.login_button_clicked)
         self.button_quit.clicked.connect(self.quit_button_clicked)
         self.button_logout.clicked.connect(self.logout_button_clicked)
@@ -153,6 +159,8 @@ class BloggingGUI(QMainWindow):
         self.button_add_blog.clicked.connect(self.add_blog_button_clicked)
         self.button_add_post.clicked.connect(self.add_post_button_clicked)
         self.button_remove_blog.clicked.connect(self.remove_blog_button_clicked)
+        self.button_search_blog_id.clicked.connect(self.search_by_id_clicked)
+        self.button_back.clicked.connect(self.refresh_blog_table)
 
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
 
@@ -162,20 +170,7 @@ class BloggingGUI(QMainWindow):
 
     def set_blog_post_widgets_enabled(self, enabled: bool) -> None:
 
-        self.menu_widget.setEnabled(enabled)
-        self.edit_blog_widget.setEnabled(enabled)
-        self.blog_table_view.setEnabled(enabled)
-        self.button_add_blog.setEnabled(enabled)
-        self.button_search_blog_id.setEnabled(enabled)
-        self.button_search_blog_name.setEnabled(enabled)
-        self.button_change_blog.setEnabled(enabled)
-        self.button_remove_blog.setEnabled(enabled)
-        self.button_edit_blog.setEnabled(enabled)
-        self.button_add_post.setEnabled(enabled)
-        self.button_retrieve_posts.setEnabled(enabled)
-        self.button_change_post.setEnabled(enabled)
-        self.button_remove_post.setEnabled(enabled)
-        self.button_finish_edit.setEnabled(enabled)
+        pass
 
 
     def refresh_blog_table(self) -> None:
@@ -214,6 +209,7 @@ class BloggingGUI(QMainWindow):
 
         self.blog_table_view.setModel(model)
         self.blog_table_view.resizeColumnsToContents()
+        self.button_back.hide()
 
 
 
@@ -327,12 +323,7 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = self._blogs_cache[row]
 
-        try:
-            self.controller.set_current_blog(self.current_blog.id)
-
-        except Exception as e:
-            QMessageBox.warning(self, "Set Current Blog", f"Error: {e}")
-            return
+        self.controller.current = self.current_blog
 
         self.menu_widget.hide()
         self.edit_blog_widget.show()
@@ -353,11 +344,7 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = blog
 
-        try:
-            self.controller.set_current_blog(id)
-
-        except Exception as e:
-            QMessageBox.warning(self, "Edit Blog", f"Error setting current blog: {e}")
+        self.controller.current = blog
 
         self.menu_widget.hide()
         self.edit_blog_widget.show()
@@ -367,12 +354,6 @@ class BloggingGUI(QMainWindow):
     def finish_editing_blog_clicked(self) -> None:
 
         self.current_blog = None
-
-        try:
-            self.controller.unset_current_blog()
-
-        except Exception:
-            pass
 
         self.edit_blog_widget.hide()
 
@@ -460,6 +441,30 @@ class BloggingGUI(QMainWindow):
 
         self.refresh_blog_table()
 
+    def search_by_id_clicked(self) -> None:
+        #Create window asking for ID and get it
+        #Search thru controller
+        #Clear table
+        #Put search contents into table
+        key, ok = QInputDialog.getInt(self,"Search by ID", "Enter blog ID")
+        blog = self.controller.search_blog(key)
+
+        #Set table to show only searched blog
+        model = QStandardItemModel()
+
+        model.setColumnCount(4)
+        model.setHorizontalHeaderLabels(["ID", "Name", "URL", "Email"])
+
+        row_items = [QStandardItem(str(blog.id)), QStandardItem(str(blog.name)), QStandardItem(str(blog.url)), QStandardItem(str(blog.email))]
+        for item in row_items:
+
+            item.setEditable(False)
+
+        model.appendRow(row_items)
+
+        self.blog_table_view.setModel(model)
+        self.blog_table_view.resizeColumnsToContents()
+        self.button_back.show()
 
 def main():
     app = QApplication(sys.argv)
