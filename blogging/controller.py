@@ -1,310 +1,291 @@
-import hashlib
+import hashlib 
 from blogging.blog import Blog
 from blogging.post import Post
-from blogging.dao.blog_dao_json import BlogDAOJSON
-from blogging.exception.invalid_logout_exception import InvalidLogoutException
+from blogging.configuration import Configuration
 from blogging.exception.invalid_login_exception import InvalidLoginException
 from blogging.exception.duplicate_login_exception import DuplicateLoginException
+from blogging.exception.invalid_logout_exception import InvalidLogoutException
 from blogging.exception.illegal_access_exception import IllegalAccessException
 from blogging.exception.illegal_operation_exception import IllegalOperationException
 from blogging.exception.no_current_blog_exception import NoCurrentBlogException
+from blogging.dao.blog_dao import BlogDAO
+from blogging.dao.blog_dao_json import BlogDAOJSON
 
 class Controller:
+	''' controller class that receives the system's operations '''
+
+	def __init__(self):
+		''' construct a controller class '''
+		self.configuration = Configuration()
+		self.autosave = self.configuration.__class__.autosave
+		self.filename = self.configuration.__class__.users_file
+
+		self.username = None
+		self.password = None
+
+		self.logged = False
+
+		self.blogs = {}
+		self.current_blog = None
+
+		if self.autosave:
+			self.users = self.load_users()
+		else:
+			self.users = \
+			{"user":"8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", \
+			"ali":"6394ffec21517605c1b426d43e6fa7eb0cff606ded9c2956821c2c36bfee2810", \
+			"kala":"e5268ad137eec951a48a5e5da52558c7727aaa537c8b308b5e403e6b434e036e"}
+
+		self.blog_dao = BlogDAOJSON()
+
+
+	def load_users(self):
+		users = {}
+		with open(self.filename, 'r') as file:
+			for line in file:
+				tokens = line.strip().split(',')
+				users[tokens[0]] = tokens[1]
+		return users
+
+	def get_password_hash(self, password):
+		encoded_password = password.encode('utf-8')     # Convert the password to bytes
+		hash_object = hashlib.sha256(encoded_password)      # Choose a hashing algorithm (e.g., SHA-256)
+		hex_dig = hash_object.hexdigest()       # Get the hexadecimal digest of the hashed password
+		return hex_dig
+
+
+	def login(self, username, password):
+		''' user logs in the system '''
+		if self.logged:
+			raise DuplicateLoginException("Cannot login more than once in this system.")
+		if self.users.get(username):
+			password_hash = self.get_password_hash(password)
+			if password_hash == self.users.get(username):
+				self.username = username
+				self.password = password
+				self.logged = True
+				return True
+			else:
+				raise InvalidLoginException("Invalid username or password.")
+		else:
+			raise InvalidLoginException("Invalid username or password.")
+
+	def logout(self):
+		''' user logs out from the system '''
+		if not self.logged:
+			raise InvalidLogoutException("Cannot logout without logging in first.")			
+		else:
+			self.username = None
+			self.password = None
+			self.logged = False
+			self.current_blog = None
+			return True
+
+	def search_blog(self, id):
+		''' user searches a blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		return self.blog_dao.search_blog(id)
+		# return self.blogs.get(id)
+
+	def create_blog(self, id, name, url, email):
+		''' user creates a blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# blog already exists, do not create them
+		if self.blog_dao.search_blog(id):
+			raise IllegalOperationException("Illegal Operation: Cannot add a blog with an ID that is already registered.")
+
+		# finally, create a new blog
+		blog = Blog(id, name, url, email)
+		self.blog_dao.create_blog(blog)
+		# self.blogs[id] = blog
+		return blog
+
+	def retrieve_blogs(self, search_string):
+		''' user retrieves the blogs that satisfy a search criterion '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# retrieved_blogs = []
+		# for blog in self.blogs.values():
+		# 	if search_string in blog.name:
+		# 		retrieved_blogs.append(blog)
+		return self.blog_dao.retrieve_blogs(search_string)
+
+	def update_blog(self, original_id, id, name, url, email):
+		''' user updates a blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
 
-	#Purpose: initializes the Controller object with default values
-    def __init__(self):
+		# first, search the blog by key
+		blog = self.search_blog(original_id)
 
-        self.autosave = False #Flag controlling auto saving of blogs or posts
+		# blog does not exist, cannot update
+		if not blog:
+			raise IllegalOperationException("Illegal Operation: Cannot update an inexistent blog.")
+
+		# blog is current blog, cannot update
+		if self.current_blog:
+			if blog == self.current_blog:
+				raise IllegalOperationException("Illegal Operation: Cannot update the current blog, unset blog first.")
 
-        self.dict = self.load_users() #Loads existing users into a dict from storage
+		# new id is used by existing blog, cannot update
+		if original_id != id:
+			if self.search_blog(id):
+				raise IllegalOperationException("Illegal Operation: Cannot update a blog with a new ID that is already registered.")
 
-        self.blogs = BlogDAOJSON() #Initalize blog storage using JSON-based DAO
-
-        self.logged_in = False #Tracks if a user is currently logged in
-
-        self.current = None #currently selected blog
-
-
-    #Copied from Lab 9, Purpose: Loads user credentials from a text file into a dict; Returns: users(dict) - mapping of username(str) to password hash(str)
-    def load_users(self):
-
-        users = {} #Initalize an empty dict to store users
-
-        try:
-
-            with open("./blogging/users.txt", "r") as file: #Open users file in read mode
-
-                for line in file: #Iter through each line of the file
-
-                    li = line.split(",") #Split user/hash into two items
-
-                    li[1] = li[1].strip() #Remove any trailing newline/whitespace from hash
-
-                    users.update({li[0] : li[1]}) #Add username and hash to dict
-
-            return users
-
-        except: #if no file exists/if error occurs
-
-            return users #Returns empty
-
-
-    #Purpose: Sets the controller's logged_in variable to True if the user inputs the correct username and password; Parameters: u - the username, p: the password; Returns: False if already logged in or if username or password is incorrect. True otherwise.
-    def login(self,u, p):
-
-        hashed_pw = self.get_password_hash(p) #Hash provided password for comparing
-
-        if(self.logged_in == True): #Already logged in
-
-            raise DuplicateLoginException() #cannot login twice
-
-        elif u not in self.dict: #check if username exists in loaded users dict
-
-            raise InvalidLoginException() #username not found
-
-        elif self.dict.get(u) == hashed_pw: #check if hashed password matches stored hash
-
-            self.logged_in = True # set login to True
-
-            return True #login successful
-
-        else: #password does not match
-
-            raise InvalidLoginException() #invalid login
-
-
-    #Copied from Lab 9, Purpose: Hashes input password to be used in login method; Parameters: password(str) - plaintext password to be hashed; Returns: hex_dig(str) - hexdecimal str representing hashed password
-    def get_password_hash(self, password):
-
-        encoded_password = password.encode('utf-8')     # Convert the password to bytes
-
-        hash_object = hashlib.sha256(encoded_password)      # Choose a hashing algorithm (e.g., SHA-256)
-
-        hex_dig = hash_object.hexdigest()       # Get the hexadecimal digest of the hashed password
-
-        return hex_dig
-
-
-    #Purpose: Sets logged_out to False if it is not already, and sets the current Blog to None; Returns: False if already logged out, True otherwise
-    def logout(self):
-
-        if(self.logged_in == False):
-
-            raise InvalidLogoutException()
-
-        else:
-
-            self.unset_current_blog()
-
-            self.logged_in = False
-
-            return True
-
-
-    #Purpose: Creates a Blog and adds it to the controller's blogs dictionary; Parameters: id - The id number of the new Blog, name - The name of the new Blog, url - the url of the new Blog, email - the email connected with the new Blog; Returns: None if logged_in  = False or if id is already in the dictionary, the new Blog otherwise.
-    def create_blog(self, id, name, url, email):
-
-        if (self.logged_in == False):
-
-            raise IllegalAccessException() #cannot create blog if user is not logged in
-
-        else:
-            return self.blogs.create_blog(Blog(id, name, url, email))
-
-
-    #Purpose: Checks to see if a blog with the specified id is in the controller's blogs dictionary; Parameters: id -  The id number of the blog to search for; Returns: None if logged_in = False or if there is no Blog with the specified id. A Blog otherwise.
-    def search_blog(self, id):
-
-        if(self.logged_in == False):
-            raise IllegalAccessException() #cannot search if user is not logged in
-
-        else:
-            return self.blogs.search_blog(id)
-
-
-    #Purpose: Creates a list of all blogs that contain the searched name as part of their names; Purpose: name - the name to be searched; Returns: None if logged_in = False, a list containing all blogs with name in their title otherwise
-    def retrieve_blogs(self, name):
-
-        if(self.logged_in == False):
-
-            raise IllegalAccessException() #user must be logged in to search blogs
-
-        else:
-            return self.blogs.retrieve_blogs(name)
-
-
-    #Purpose: Allows the user to update any information in the blog. If the id is updated, the Blog will be removed from the dictionary and a new, Blog with updated information will replace it; Parameters: key - the id of the Blog to be updated, i - the desired Blog id, n - the desired Blog name, u - the desired Blog url, e - the desired Blog email; Returns: False if logged_in = False or if no blog exists with an id that matches key, True if the Blog updates successfully
-    def update_blog(self, key, i, n, u, e):
-
-        if self.logged_in == False:
-
-            raise IllegalAccessException() #user must be logged in to update a blog
-
-        if self.current is not None and self.current.id == key:
-
-            raise IllegalOperationException() #cannot modify the currently active blog
-
-        else:
-
-            return self.blogs.update_blog(key, Blog(i, n, u, e))
-
-
-    #Purpose: Removes a Blog from the controller's blogs dictionary; Parameters: id - the id of the Blog to be removed; Returns: False if logged_in = False, there are no Blogs in blogs, or there is no blog with the specified id, True otherwise
-    def delete_blog(self, id):
-
-        if self.logged_in == False: #Must be logged in to delete a blog.
-
-            raise IllegalAccessException()
-
-        elif self.current is not None and self.current.id == id: #cannot delete currently active blog
-
-            raise IllegalOperationException()
-
-        else:
-            return self.blogs.delete_blog(id)
-
-
-     #Purpose: Creates a list of all Blogs in the controller's blogs dictionary; Returns: a list of all Blogs in the controller
-    def list_blogs(self):
-
-        if self.logged_in == False: #must be logged in to view the list of blogs
-
-            raise IllegalAccessException()
-
-        else:
-
-            return self.blogs.list_blogs()
-
-
-     #Purpose: Sets the current Blog; Parameters: id - the id of the Blog to be set. if no id is entered, the current will be set to None; Returns: None if logged_in = False, or if id is not in the blogs dictionrary, True if current is successfully set   
-    def set_current_blog(self, id = None):
-
-        if self.logged_in == False: #must be logged in to select a blog
-
-            raise IllegalAccessException()
-
-        elif id not in self.blogs.blogs and id != None: #invalid id provided
-
-            raise IllegalOperationException()
-
-        elif id == None: #if no id given, unset current blog
-
-            self.unset_current_blog()
-
-            return True
-
-        else:
-
-            self.current = self.blogs.blogs.get(id)
-
-            return True
-
-
-     #Purpose: getting the current blog; Returns: the current Blog
-    def get_current_blog(self):
-        if self.logged_in == False:
-            raise IllegalAccessException()
-        else:
-            return self.current
-
-
-     #Purpose: Sets the current Blog to None
-    def unset_current_blog(self):
-        if self.logged_in == False:
-            raise IllegalAccessException()
-        else:
-            self.current = None
-            return True
-
-
-    #Purpose: Creates a new post in the current Blog by calling the Blog's create_post() method; Parameters: title(str) - title of the post to be created, text(str) - content of the post; Returns: None if logged out or if there is no current Blog, True if post is successfully created
-    def create_post(self, title, text):
-
-        if self.logged_in == False: #must be logged in to create a post
-
-            raise IllegalAccessException()
-
-        elif self.current == None: #must have a current blog selected
-
-            raise NoCurrentBlogException()
-
-        else:
-		#post creation goes to current Blog instance
-            return self.current.create_post(title, text)
-
-
-	#Purpose: searches for a post with given id in current Blog; Parameters: id(int) - unqiue identifier of post to search for; Returns: None if logged out or no current blog, otherwise if Post object found, or None if not found
-    def search_post(self, id):
-
-        if self.logged_in == False: #must be logged in and have a current blog selected
-
-            raise IllegalAccessException()
-
-        elif self.current == None:
-
-            raise NoCurrentBlogException()
-
-        else:
-
-            #return self.current.search_post(id) #search to the Blog's search_post() method
-            return self.current.posts.search_post(id)
-
-
-     #Purpose: Calls the current Blog's retrieve_posts() method and returns the list; Parameters: keyword(str) - str to search for within the posts; Returns: None if not logged in or no current Blog, a list of all posts in the current blog that contain the given keyword
-    def retrieve_posts(self, keyword):
-
-        if self.logged_in == False: #must be logged in
-
-            raise IllegalAccessException()
-
-        elif self.current == None: #must have a current blog selected
-
-            raise NoCurrentBlogException()
-
-        else:
-
-            li = self.current.posts.retrieve_posts(keyword) #search to the Blog's retrieve_posts() method
-
-            return li
-
-
-    #Purpose: updates a post in the current Blog by calling Blog's update_post() method; Parameters: code(int) - unique code of post to update, title(str) - new title for post, text(str) - new text for post; Returns: None if logged out or no current Blog, otherwise returns result of Blog's update_post
-    def update_post(self, code, title = None, text = None):
-
-        if not self.logged_in: #must be logged in and have current blog selected
-
-            raise IllegalAccessException()
-
-        elif self.current is None:
-
-            raise NoCurrentBlogException()
-
-        return self.current.update_post(code, title, text) #update to the Blog's method
-
-
-	#Purpose: deletes a post from current Blog by calling Blog's delete_post() method; Parameters: code(int) - unique code of post to delete; Returns: None if logged out or no current Blog, otherwise return Ture if deletion was successful, False if post was not found
-    def delete_post(self, code):
-
-        if not self.logged_in: #must be logged in and have current blog selected
-
-            raise IllegalAccessException()
-
-        elif self.current is None:
-
-            raise NoCurrentBlogException()
-
-        return self.current.delete_post(code) #deletion to the Blog's method
-
-
-	#Purpose: lists all posts in the current Blog by calling the Blog's list_posts() method; Returns: None if logged out or no current Blog, otherwise returns a list of post objects sorted by code in descending order
-    def list_posts(self):
-
-        if not self.logged_in: #must be logged in and have a current blog selected
-
-            raise IllegalAccessException()
-
-        elif self.current is None:
-            raise NoCurrentBlogException()
-
-        else:
-            return self.current.list_posts() #listing to the Blog's method
+		blog = Blog(id, name, url, email)
+		return self.blog_dao.update_blog(original_id, blog)
+
+			
+	def delete_blog(self, id):
+		''' user deletes a blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# first, search the blog by key
+		blog = self.search_blog(id)
+
+		# blog does not exist, cannot delete
+		if not blog:
+			raise IllegalOperationException("Illegal Operation: Cannot delete an inexistent blog.")
+
+		# blog is current blog, cannot delete
+		if self.current_blog:
+			if blog == self.current_blog:
+				raise IllegalOperationException("Illegal Operation: Cannot delete the current blog, unset blog first.")
+
+		# blog exists, delete blog
+		return self.blog_dao.delete_blog(id)
+
+	def list_blogs(self):
+		''' user lists all blogs '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		return self.blog_dao.list_blogs()
+
+	def set_current_blog(self, id):
+		''' user sets the current blog '''
+
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# first, search the blog by key
+		blog = self.search_blog(id)
+
+		# blog does not exist
+		if not blog:
+			raise IllegalOperationException("Illegal Operation: Cannot set the current blog to an inexistent blog.")
+
+		# blog exists, set them to be the current blog
+		self.current_blog = blog
+
+
+	def get_current_blog(self):
+		''' get the current blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# return current blog
+		return self.current_blog
+
+	def unset_current_blog(self):
+		''' unset the current blog '''
+
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# unset current blog
+		self.current_blog = None
+
+
+	def search_post(self, code):
+		''' user searches a post from the current blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# there must be a valid current blog
+		if not self.current_blog:
+			raise NoCurrentBlogException("Cannot handle posts without setting a current blog first.")
+
+		# search a new post with the given code and return it 
+		return self.current_blog.search_post(code)
+
+	def create_post(self, title, text):
+		''' user creates a post in the current blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# there must be a valid current blog
+		if not self.current_blog:
+			raise NoCurrentBlogException("Cannot handle posts without setting a current blog first.")
+
+		# create a new post and return it
+		return self.current_blog.create_post(title, text)
+
+	def retrieve_posts(self, search_string):
+		''' user retrieves the posts from the current blog
+			that satisfy a search string '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# there must be a valid current blog
+		if not self.current_blog:
+			raise NoCurrentBlogException("Cannot handle posts without setting a current blog first.")
+
+		# return the found posts
+		return self.current_blog.retrieve_posts(search_string)
+
+	def update_post(self, code, new_title, new_text):
+		''' user updates a post from the current blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# there must be a valid current blog
+		if not self.current_blog:
+			raise NoCurrentBlogException("Cannot handle posts without setting a current blog first.")
+
+		# update post
+		return self.current_blog.update_post(code, new_title, new_text)
+
+	def delete_post(self, code):
+		''' user deletes a post from the current blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# there must be a valid current blog
+		if not self.current_blog:
+			raise NoCurrentBlogException("Cannot handle posts without setting a current blog first.")
+
+		# delete post
+		return self.current_blog.delete_post(code)
+
+	def list_posts(self):
+		''' user lists all posts from the current blog '''
+		# must be logged in to do operation
+		if not self.logged:
+			raise IllegalAccessException("Illegal Access: Must login first.")
+
+		# there must be a valid current blog
+		if not self.current_blog:
+			raise NoCurrentBlogException("Cannot handle posts without setting a current blog first.")
+
+		return self.current_blog.list_posts()
