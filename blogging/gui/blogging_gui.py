@@ -152,6 +152,7 @@ class BloggingGUI(QMainWindow):
         self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
         self.button_add_blog.clicked.connect(self.add_blog_button_clicked)
         self.button_add_post.clicked.connect(self.add_post_button_clicked)
+        self.button_remove_blog.clicked.connect(self.remove_blog_button_clicked)
 
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
 
@@ -448,6 +449,16 @@ class BloggingGUI(QMainWindow):
 
         self.load_posts_for_current_blog()
 
+    def remove_blog_button_clicked(self) -> None:
+        #Works, but need to figure out how to refresh main window
+        id, ok = QInputDialog.getInt(self, "Remove a Blog", "Enter the Blog ID:")
+        try:
+            self.controller.delete_blog(id)
+            
+        except:
+            QMessageBox.warning(self, "Delete Failed", "Could not delete blog.")
+
+        self.refresh_blog_table()
 
 
 def main():
