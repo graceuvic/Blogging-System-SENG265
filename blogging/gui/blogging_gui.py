@@ -442,25 +442,34 @@ class BloggingGUI(QMainWindow):
         self.refresh_blog_table()
 
     def search_by_id_clicked(self) -> None:
-        #Create window asking for ID and get it
-        #Search thru controller
-        #Clear table
-        #Put search contents into table
+        #Get input ID and search for the blog
         key, ok = QInputDialog.getInt(self,"Search by ID", "Enter blog ID")
-        blog = self.controller.search_blog(key)
+        try:
+            blog = self.controller.search_blog(key)
+        except:
+            blog = None
 
         #Set table to show only searched blog
         model = QStandardItemModel()
 
-        model.setColumnCount(4)
-        model.setHorizontalHeaderLabels(["ID", "Name", "URL", "Email"])
+        if not blog:
 
-        row_items = [QStandardItem(str(blog.id)), QStandardItem(str(blog.name)), QStandardItem(str(blog.url)), QStandardItem(str(blog.email))]
-        for item in row_items:
-
+            model.setColumnCount(1)
+            model.setHorizontalHeaderLabels(["Blogs"])
+            item = QStandardItem("No Blog with this ID")
             item.setEditable(False)
+            model.appendRow(item)
 
-        model.appendRow(row_items)
+        else:
+            model.setColumnCount(4)
+            model.setHorizontalHeaderLabels(["ID", "Name", "URL", "Email"])
+
+            row_items = [QStandardItem(str(blog.id)), QStandardItem(str(blog.name)), QStandardItem(str(blog.url)), QStandardItem(str(blog.email))]
+            for item in row_items:
+
+                item.setEditable(False)
+
+            model.appendRow(row_items)
 
         self.blog_table_view.setModel(model)
         self.blog_table_view.resizeColumnsToContents()
