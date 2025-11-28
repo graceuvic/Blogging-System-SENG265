@@ -161,6 +161,7 @@ class BloggingGUI(QMainWindow):
         self.button_remove_blog.clicked.connect(self.remove_blog_button_clicked)
         self.button_search_blog_id.clicked.connect(self.search_by_id_clicked)
         self.button_back.clicked.connect(self.refresh_blog_table)
+        self.button_search_blog_name.clicked.connect(self.button_search_blog_name_clicked)
 
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
 
@@ -470,6 +471,38 @@ class BloggingGUI(QMainWindow):
                 item.setEditable(False)
 
             model.appendRow(row_items)
+
+        self.blog_table_view.setModel(model)
+        self.blog_table_view.resizeColumnsToContents()
+        self.button_back.show()
+
+    def button_search_blog_name_clicked(self) -> None:
+        name, ok = QInputDialog.getText(self, "Search by Name", "Enter blog name")
+        retrieved = self.controller.retrieve_blogs(name)
+
+        model = QStandardItemModel()
+
+        #If li empty, Do the no blogs message
+        if len(retrieved) == 0:
+            model.setColumnCount(1)
+            model.setHorizontalHeaderLabels(["Blogs"])
+            item = QStandardItem("No Blogs with this name")
+            item.setEditable(False)
+            model.appendRow(item)
+
+        #otherwise, set row items one blog at a time
+        else:
+            model.setColumnCount(4)
+            model.setHorizontalHeaderLabels(["ID", "Name", "URL", "Email"])
+
+            for blog in retrieved:
+
+                row_items = [QStandardItem(str(blog.id)), QStandardItem(str(blog.name)), QStandardItem(str(blog.url)), QStandardItem(str(blog.email))]
+                for item in row_items:
+
+                    item.setEditable(False)
+
+                model.appendRow(row_items)
 
         self.blog_table_view.setModel(model)
         self.blog_table_view.resizeColumnsToContents()
