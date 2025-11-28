@@ -326,6 +326,13 @@ class BloggingGUI(QMainWindow):
 
         self.controller.current = self.current_blog
 
+        try:
+            self.controller.set_current_blog(self.current_blog.id)
+
+        except Exception as e:
+            QMessageBox.warning(self, "Set Current Blog", f"Error: {e}")
+            return
+
         self.menu_widget.hide()
         self.edit_blog_widget.show()
         self.load_posts_for_current_blog()
@@ -345,6 +352,12 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = blog
 
+        try:
+            self.controller.set_current_blog(id)
+
+        except Exception as e:
+            QMessageBox.warning(self, "Edit Blog", f"Error setting current blog: {e}")
+
         self.controller.current = blog
 
         self.menu_widget.hide()
@@ -355,6 +368,12 @@ class BloggingGUI(QMainWindow):
     def finish_editing_blog_clicked(self) -> None:
 
         self.current_blog = None
+
+        try:
+            self.controller.unset_current_blog()
+
+        except Exception:
+            pass
 
         self.edit_blog_widget.hide()
 
