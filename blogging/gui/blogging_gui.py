@@ -178,6 +178,8 @@ class BloggingGUI(QMainWindow):
 
         model = QStandardItemModel()
         self._blogs_cache = []
+        self.current_blog = None
+        self.controller.unset_current_blog()
 
         try:
             blogs = self.controller.list_blogs()
@@ -324,7 +326,7 @@ class BloggingGUI(QMainWindow):
 
         self.current_blog = self._blogs_cache[row]
 
-        self.controller.current = self.current_blog
+        #self.controller.current = self.current_blog
 
         try:
             self.controller.set_current_blog(self.current_blog.id)
@@ -358,7 +360,7 @@ class BloggingGUI(QMainWindow):
         except Exception as e:
             QMessageBox.warning(self, "Edit Blog", f"Error setting current blog: {e}")
 
-        self.controller.current = blog
+        #self.controller.current = blog
 
         self.menu_widget.hide()
         self.edit_blog_widget.show()
@@ -367,6 +369,8 @@ class BloggingGUI(QMainWindow):
 
     def finish_editing_blog_clicked(self) -> None:
 
+        #self.current_blog = None
+        self.controller.unset_current_blog()
         self.current_blog = None
 
         try:
@@ -463,6 +467,7 @@ class BloggingGUI(QMainWindow):
 
     def search_by_id_clicked(self) -> None:
         #Get input ID and search for the blog
+        self._blogs_cache = []
         key, ok = QInputDialog.getInt(self,"Search by ID", "Enter blog ID")
         try:
             blog = self.controller.search_blog(key)
@@ -470,6 +475,7 @@ class BloggingGUI(QMainWindow):
             blog = None
 
         #Set table to show only searched blog
+        self._blogs_cache.append(blog)
         model = QStandardItemModel()
 
         if not blog:
@@ -498,6 +504,7 @@ class BloggingGUI(QMainWindow):
     def button_search_blog_name_clicked(self) -> None:
         name, ok = QInputDialog.getText(self, "Search by Name", "Enter blog name")
         retrieved = self.controller.retrieve_blogs(name)
+        self._blogs_cache = retrieved
 
         model = QStandardItemModel()
 
