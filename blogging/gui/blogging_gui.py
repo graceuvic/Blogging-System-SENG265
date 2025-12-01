@@ -60,6 +60,49 @@ class BloggingGUI(QMainWindow):
         login_layout.addWidget(self.button_login)
         login_layout.addWidget(self.button_quit)
 
+#UPDATE BLOG LAYOUT
+        self.update_blog_widget = QWidget()
+        update_blog_layout = QHBoxLayout(self.update_blog_widget)
+        update_blog_labels = QVBoxLayout()
+        update_blog_inputs = QVBoxLayout()
+
+        #Create labels and line edits
+        label_blog_id = QLabel("ID:")
+        self.text_blog_id = QLineEdit()
+
+        label_blog_name = QLabel("Name:")
+        self.text_blog_name = QLineEdit()
+
+        label_blog_url = QLabel("URL:")
+        self.text_blog_url = QLineEdit()
+
+        label_blog_email = QLabel("Email:")
+        self.text_blog_email = QLineEdit()
+
+        #Create Buttons and connect to slots
+        self.change_blog_enter = QPushButton("Enter")
+        self.change_blog_cancel = QPushButton("Cancel")
+
+        self.change_blog_enter.clicked.connect(self.change_blog_enter_clicked)
+        self.change_blog_cancel.clicked.connect(self.change_blog_cancel_clicked)
+
+        #add above to layouts
+        update_blog_labels.addWidget(label_blog_id)
+        update_blog_labels.addWidget(label_blog_name)
+        update_blog_labels.addWidget(label_blog_url)
+        update_blog_labels.addWidget(label_blog_email)
+        update_blog_labels.addWidget(self.change_blog_enter)
+
+        update_blog_inputs.addWidget(self.text_blog_id)
+        update_blog_inputs.addWidget(self.text_blog_name)
+        update_blog_inputs.addWidget(self.text_blog_url)
+        update_blog_inputs.addWidget(self.text_blog_email)
+        update_blog_inputs.addWidget(self.change_blog_cancel)
+
+        update_blog_layout.addLayout(update_blog_labels, 1)
+        update_blog_layout.addLayout(update_blog_inputs, 2)
+
+
 #MAIN LAYOUT
 
         self.menu_widget = QWidget()
@@ -142,8 +185,11 @@ class BloggingGUI(QMainWindow):
 
         main_layout.addWidget(self.edit_blog_widget)
 
+        main_layout.addWidget(self.update_blog_widget)
+
         self.menu_widget.hide()
         self.edit_blog_widget.hide()
+        self.update_blog_widget.hide()
         self.button_back.hide() #Only want this visible when a search is up
 
         #set layout into a central widget
@@ -162,6 +208,7 @@ class BloggingGUI(QMainWindow):
         self.button_search_blog_id.clicked.connect(self.search_by_id_clicked)
         self.button_back.clicked.connect(self.refresh_blog_table)
         self.button_search_blog_name.clicked.connect(self.button_search_blog_name_clicked)
+        self.button_change_blog.clicked.connect(self.button_change_blog_clicked)
 
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
 
@@ -533,6 +580,43 @@ class BloggingGUI(QMainWindow):
         self.blog_table_view.setModel(model)
         self.blog_table_view.resizeColumnsToContents()
         self.button_back.show()
+
+    def button_change_blog_clicked(self) -> None:
+
+        id, ok = QInputDialog.getInt(self, "Update Blog Information", "Enter ID of Blog being changed:")
+        self.current_blog = self.controller.search_blog(id)
+
+        if self.current_blog is None:
+            QMessageBox.warning(self, "Cannot Update", "No Blog found with this ID")
+            return
+        
+        self.menu_widget.hide()
+        self.update_blog_widget.show()
+
+        self.text_blog_id.setText(str(self.current_blog.id))
+        self.text_blog_name.setText(self.current_blog.name)
+        self.text_blog_url.setText(self.current_blog.url)
+        self.text_blog_email.setText(self.current_blog.email)
+
+    def change_blog_enter_clicked(self) -> None:
+
+        id = int(self.text_blog_id.text())
+        name = self.text_blog_name.text()
+        url = self.text_blog_url.text()
+        email = self.text_blog_email.text()
+        self.controller.update_blog(self.current_blog.id, id, name, url, email)
+
+        QMessageBox.information(self, "Blog updated", "Blog updated successfully")
+        
+        self.update_blog_widget.hide()
+        self.menu_widget.show()
+        self.refresh_blog_table()
+
+    def change_blog_cancel_clicked(self) -> None:
+        
+        self.update_blog_widget.hide()
+        self.menu_widget.show()
+        self.refresh_blog_table
 
 def main():
     app = QApplication(sys.argv)
