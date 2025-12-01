@@ -163,7 +163,7 @@ class BloggingGUI(QMainWindow):
         self.button_add_post = QPushButton("Add Post")
         self.button_retrieve_posts = QPushButton("Search Posts by Content")
         self.button_change_post = QPushButton("Change Post")
-        self.button_remove_post = QPushButton("Remove Post")
+        self.button_remove_post = QPushButton("Delete Post")
         self.button_finish_edit = QPushButton("Finish Editing Blog")
 
         post_buttons_layout.addWidget(self.button_add_post)
@@ -196,6 +196,7 @@ class BloggingGUI(QMainWindow):
         central = QWidget()
         central.setLayout(main_layout)
         self.setCentralWidget(central)
+
         #connect buttons to their slots
         self.button_login.clicked.connect(self.login_button_clicked)
         self.button_quit.clicked.connect(self.quit_button_clicked)
@@ -209,6 +210,7 @@ class BloggingGUI(QMainWindow):
         self.button_back.clicked.connect(self.refresh_blog_table)
         self.button_search_blog_name.clicked.connect(self.button_search_blog_name_clicked)
         self.button_change_blog.clicked.connect(self.button_change_blog_clicked)
+        self.button_remove_post.clicked.connect(self.remove_post_button_clicked)
 
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
 
@@ -501,18 +503,22 @@ class BloggingGUI(QMainWindow):
 
         self.load_posts_for_current_blog()
 
+
     def remove_blog_button_clicked(self) -> None:
+
         #Works, but need to figure out how to refresh main window
         id, ok = QInputDialog.getInt(self, "Remove a Blog", "Enter the Blog ID:")
         try:
             self.controller.delete_blog(id)
-            
+
         except:
             QMessageBox.warning(self, "Delete Failed", "Could not delete blog.")
 
         self.refresh_blog_table()
 
+
     def search_by_id_clicked(self) -> None:
+
         #Get input ID and search for the blog
         self._blogs_cache = []
         key, ok = QInputDialog.getInt(self,"Search by ID", "Enter blog ID")
@@ -548,7 +554,9 @@ class BloggingGUI(QMainWindow):
         self.blog_table_view.resizeColumnsToContents()
         self.button_back.show()
 
+
     def button_search_blog_name_clicked(self) -> None:
+
         name, ok = QInputDialog.getText(self, "Search by Name", "Enter blog name")
         retrieved = self.controller.retrieve_blogs(name)
         self._blogs_cache = retrieved
@@ -581,6 +589,7 @@ class BloggingGUI(QMainWindow):
         self.blog_table_view.resizeColumnsToContents()
         self.button_back.show()
 
+
     def button_change_blog_clicked(self) -> None:
 
         id, ok = QInputDialog.getInt(self, "Update Blog Information", "Enter ID of Blog being changed:")
@@ -589,7 +598,7 @@ class BloggingGUI(QMainWindow):
         if self.current_blog is None:
             QMessageBox.warning(self, "Cannot Update", "No Blog found with this ID")
             return
-        
+
         self.menu_widget.hide()
         self.update_blog_widget.show()
 
@@ -597,6 +606,7 @@ class BloggingGUI(QMainWindow):
         self.text_blog_name.setText(self.current_blog.name)
         self.text_blog_url.setText(self.current_blog.url)
         self.text_blog_email.setText(self.current_blog.email)
+
 
     def change_blog_enter_clicked(self) -> None:
 
@@ -607,18 +617,64 @@ class BloggingGUI(QMainWindow):
         self.controller.update_blog(self.current_blog.id, id, name, url, email)
 
         QMessageBox.information(self, "Blog updated", "Blog updated successfully")
-        
+
         self.update_blog_widget.hide()
         self.menu_widget.show()
         self.refresh_blog_table()
 
+
     def change_blog_cancel_clicked(self) -> None:
-        
+
         self.update_blog_widget.hide()
         self.menu_widget.show()
         self.refresh_blog_table
 
+
+    def remove_post_button_clicked(self) -> None:
+
+        if not self.current_blog:
+
+            QMessageBox.information(self, "Delete Post", "No blog is currently selected.")
+            return
+
+        post_id, ok = QInputDialog.getInt(self, "Delete Post", "Enter the Post ID:")
+
+        if not ok:
+            return
+
+        try:
+            posts = self.controller.list_posts()
+
+        except Exception:
+            posts = []
+
+        matching_post = None
+
+        for post in posts:
+
+            if post.code == post_id:
+                matching_post = post
+                break
+
+        if matching_post is None:
+
+            QMessageBox.information(self, "Delete Post", f"No Post with the ID {post_id}")
+            return
+
+        try:
+            self.controller.delete_post(post_id)
+
+        except Exception as e:
+            QMessageBox.warning(self, "Delete Post", f"Error Deleting Post: {e}")
+            return
+
+        QMessageBox.information(self, "Delete Post", "Post Deleted Successfully.")
+
+        self.load_posts_for_current_blog()
+
+
 def main():
+
     app = QApplication(sys.argv)
     window = BloggingGUI()
     window.show()
