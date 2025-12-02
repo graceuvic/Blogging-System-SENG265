@@ -13,98 +13,121 @@ from blogging.gui.update_blog_view_gui import UpdateBlogWidgetGUI
 
 class BloggingGUI(QMainWindow):
 
+    #Purpose: initalize the BloggingGUI main window by config persistence, creating controller, setting the windows properties, and building all GUI components
     def __init__(self):
 
-        super().__init__()
+        super().__init__() #initalize QMainWindow parent class
 
-        # autosave ON
+        #autosave turned ON
         self.configuration = Configuration()
         self.configuration.__class__.autosave = True
-
+        #controller handles login, blogs, and posts
         self.controller = Controller()
+        #window title for the main GUI window
         self.setWindowTitle("Blogging System")
-
+        #build login screen, menu screen, and post-editing screen
         self._build_ui()
 
 
+    #Purpose: construct and initalize all GUI screens, each one is put inside a QStackedWidget
     def _build_ui(self) -> None:
 
+        #stack manage switching between independent GUI screens
         self.stacked = QStackedWidget()
         self.setCentralWidget(self.stacked)
 
-        #create screens
+        #initalize all screens
         self.login_view_gui = LoginWidgetGUI(self.controller)
         self.blog_menu_view_gui = BlogMenuWidgetGUI(self.controller)
         self.post_menu_view_gui = PostMenuWidgetGUI(self.controller)
         self.update_blog_view_gui = UpdateBlogWidgetGUI(self.controller)
 
-        #add to stack
+        #add screens to stacked widget
         self.stacked.addWidget(self.login_view_gui) #index 0
         self.stacked.addWidget(self.blog_menu_view_gui) #index 1
         self.stacked.addWidget(self.post_menu_view_gui) #index 2
         self.stacked.addWidget(self.update_blog_view_gui) #index 3
 
-        #connect navigation signals
+        #login screen to Blog menu screen
         self.login_view_gui.login_successful.connect(self.on_login_successful)
 
+        #Blog menu signals
         self.blog_menu_view_gui.logout_requested.connect(self.on_logout_requested)
         self.blog_menu_view_gui.open_blog_requested.connect(self.on_open_blog_requested)
         self.blog_menu_view_gui.update_blog_requested.connect(self.on_update_blog_requested)
 
+        #Post menu to return to blog menu
         self.post_menu_view_gui.finish_editing.connect(self.on_finish_editing_blog)
-
+        #update blog screen to return to blog menu
         self.update_blog_view_gui.update_finished.connect(self.on_update_finished)
-
+        #start the GUI at the login screen
         self.stacked.setCurrentWidget(self.login_view_gui)
 
 
+    #Purpose: handle switch after a successful login, refresh list of blogs and changes display to main blog menu
     def on_login_successful(self) -> None:
 
+        #ensure blog list is up to date when entering menu
         self.blog_menu_view_gui.refresh_blog_table()
+        #move from login screen to main blog menu
         self.stacked.setCurrentWidget(self.blog_menu_view_gui)
 
 
+    #Purpose: handle full logout from the system, makes sure the controller logs out, clears current blog selection, informs user, then returns interface to login screen
     def on_logout_requested(self) -> None:
 
+        #attempt controller-level logout
         try:
             self.controller.logout()
 
         except Exception:
             pass
-
+        #clear selected blog (if any)
         try:
             self.controller.unset_current_blog()
 
         except Exception:
             pass
-
+        #notify user
         QMessageBox.information(self, "Logout", "You have been logged out.")
-
+        #reset login fields and return to login screen
         self.login_view_gui.clear_fields()
         self.stacked.setCurrentWidget(self.login_view_gui)
 
 
+    #Purpose: handle nav from blog menu to post menu for selected blog, passes blog object to post editor screen and changes the display widget; Returns: blog(Blog) - the blog that user has selected
     def on_open_blog_requested(self, blog) -> None:
 
+        #load selected blog into post menu screen
         self.post_menu_view_gui.set_blog(blog)
+        #switch to post management screen
         self.stacked.setCurrentWidget(self.post_menu_view_gui)
 
 
+    #Purpose: handle nav back from post editing screen to main blog menu, refreshes blog list to show any changes made
     def on_finish_editing_blog(self) -> None:
 
+        #refresh blog list after possible updates
         self.blog_menu_view_gui.refresh_blog_table()
+        #switch back to main blog menu
         self.stacked.setCurrentWidget(self.blog_menu_view_gui)
 
 
+    #Purpose: nav to blog update screen for selected blog, passes blog object to the update view so that its fields can be loaded for editing; Parameters: blog(Blog) - the blog whose details user wants to update
     def on_update_blog_requested(self, blog) -> None:
 
+        #load blog into the update form
         self.update_blog_view_gui.set_blog(blog)
+        #switch to blog update screen
         self.stacked.setCurrentWidget(self.update_blog_view_gui)
 
 
+    #Purpose: handle changes after a blog has been updated, refreshes blog list to show updated values and returns the user to main blog menu screen
     def on_update_finished(self) -> None:
 
+        #refresh blog list to reflect changes
         self.blog_menu_view_gui.refresh_blog_table()
+        #return to blog menu
         self.stacked.setCurrentWidget(self.blog_menu_view_gui)
 
 
