@@ -1,3 +1,4 @@
+
 from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QTableView, QInputDialog, QMessageBox)
 from PyQt6.QtGui import QStandardItemModel, QStandardItem
 from PyQt6.QtCore import pyqtSignal
@@ -5,25 +6,33 @@ from PyQt6.QtCore import pyqtSignal
 
 class BlogMenuWidgetGUI(QWidget):
 
+    #signal emitted when user chooses logout
     logout_requested = pyqtSignal()
-    open_blog_requested = pyqtSignal(object)    # blog object
-    update_blog_requested = pyqtSignal(object)  # blog object
+    #signal emitted when user opens a blog (passes blog object)
+    open_blog_requested = pyqtSignal(object)
+    #signal emitted when user requests blog update (passes blog object)
+    update_blog_requested = pyqtSignal(object)
 
 
-    def __init__(self, controller, parent=None):
+    #Purpose: initalize main blog menu screen; Parameters: controller(Controller) - controller instance used for all blog operations, parent - parent widget in the Qt hierarchy (default None)
+    def __init__(self, controller, parent = None):
 
         super().__init__(parent)
-        self.controller = controller
-        self._blogs_cache = []
-        self._build_ui()
+
+        self.controller = controller #access point for blog CRUD operations
+        self._blogs_cache = [] #stores blogs currently shown in table
+
+        self._build_ui() #create visual components for the menu
 
 
+    #Purpose: build and initalize full Blog Menu interface
     def _build_ui(self) -> None:
 
-        layout = QHBoxLayout(self)
-
+        layout = QHBoxLayout(self) #Main layout, blogs on left and buttons on right
+        #Blog Table
         blogs_layout = QVBoxLayout()
         blogs_label = QLabel("Blogs: Double Click and start Writing!")
+
         self.blog_table_view = QTableView()
         self.blog_table_view.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
         self.blog_table_view.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -31,8 +40,9 @@ class BlogMenuWidgetGUI(QWidget):
 
         blogs_layout.addWidget(blogs_label)
         blogs_layout.addWidget(self.blog_table_view)
-
+        #Buttons
         buttons_layout = QVBoxLayout()
+        #All menu buttons
         self.button_add_blog = QPushButton("Add New Blog")
         self.button_search_blog_id = QPushButton("Search Blog by ID")
         self.button_search_blog_name = QPushButton("Search Blogs by Name")
@@ -41,7 +51,7 @@ class BlogMenuWidgetGUI(QWidget):
         self.button_edit_blog = QPushButton("Edit Blog")
         self.button_logout = QPushButton("Logout")
         self.button_back = QPushButton("Back")
-
+        #Add buttons in order
         for btn in [
             self.button_add_blog,
             self.button_search_blog_id,
@@ -53,23 +63,25 @@ class BlogMenuWidgetGUI(QWidget):
         ]:
             buttons_layout.addWidget(btn)
 
-        buttons_layout.addStretch()
-
+        buttons_layout.addStretch() #push buttons to top for clean UI
+        #add left and right layouts to main layout
         layout.addLayout(blogs_layout)
         layout.addLayout(buttons_layout)
 
-        # connections
+        #connections
         self.button_add_blog.clicked.connect(self.add_blog_button_clicked)
         self.button_search_blog_id.clicked.connect(self.search_by_id_clicked)
         self.button_search_blog_name.clicked.connect(self.button_search_blog_name_clicked)
         self.button_change_blog.clicked.connect(self.button_change_blog_clicked)
         self.button_remove_blog.clicked.connect(self.remove_blog_button_clicked)
         self.button_edit_blog.clicked.connect(self.edit_blog_button_clicked)
+        #logout triggers signal to Main GUI
         self.button_logout.clicked.connect(self._on_logout_clicked)
+        #back resets table to full list
         self.button_back.clicked.connect(self.refresh_blog_table)
-
+        #double-click on table opens blog for editing
         self.blog_table_view.doubleClicked.connect(self.blog_row_double_clicked)
-
+        #back button hidden until a search result is displayed
         self.button_back.hide()
 
 
