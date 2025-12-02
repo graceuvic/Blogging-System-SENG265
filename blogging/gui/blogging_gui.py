@@ -676,6 +676,53 @@ class BloggingGUI(QMainWindow):
 def main():
 
     app = QApplication(sys.argv)
+
+
+    app.setStyleSheet("""
+        QWidget {
+            background-color: #f5f0f8;
+            color: #2e1f47;
+            font-size: 14px;
+            font-family: 'Georgia';
+        }
+
+        QPushButton {
+            background-color: #d8c9e8;
+            border: 1px solid #b8a6d1;
+            padding: 6px;
+            border-radius: 4px;
+            font-family: 'Georgia';
+        }
+
+        QPushButton:hover {
+            background-color: #cdbbe3;
+        }
+
+        QLineEdit {
+            background-color: #ffffff;
+            border: 1px solid #b8a6d1;
+            padding: 4px;
+            border-radius: 4px;
+            font-family: 'Georgia';
+        }
+
+        QPlainTextEdit, QTableView {
+            background-color: #ffffff;
+            border: 1px solid #b8a6d1;
+            font-family: 'Georgia';
+        }
+
+        QHeaderView::section {
+            background-color: #d8c9e8;
+            color: #2e1f47;
+            font-family: 'Georgia';
+            font-size: 14px;
+            border: 1px solid #b8a6d1;
+            padding: 4px;
+        }
+    """)
+
+
     window = BloggingGUI()
     window.show()
     app.exec()
