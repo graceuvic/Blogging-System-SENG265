@@ -1,5 +1,5 @@
-from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QPushButton, QMessageBox)
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtWidgets import (QWidget, QGridLayout,QLabel, QLineEdit, QPushButton, QMessageBox)
+from PyQt6.QtCore import pyqtSignal, Qt
 
 
 class UpdateBlogWidgetGUI(QWidget):
@@ -22,35 +22,37 @@ class UpdateBlogWidgetGUI(QWidget):
     def _build_ui(self) -> None:
 
         #two-column layout, labels on left and input fields on right
-        layout = QHBoxLayout(self)
-        labels_layout = QVBoxLayout()
-        inputs_layout = QVBoxLayout()
+        layout = QGridLayout(self)
         #ID Field
-        labels_layout.addWidget(QLabel("ID:"))
-        self.text_blog_id = QLineEdit()
-        inputs_layout.addWidget(self.text_blog_id)
+        layout.addWidget(QLabel("ID:"), 0, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.text_blog_id = QLineEdit()        
+        layout.addWidget(self.text_blog_id, 0, 1)
+
         #Name Field
-        labels_layout.addWidget(QLabel("Name:"))
+        layout.addWidget(QLabel("Name:"), 1, 0, alignment=Qt.AlignmentFlag.AlignCenter)
         self.text_blog_name = QLineEdit()
-        inputs_layout.addWidget(self.text_blog_name)
+        layout.addWidget(self.text_blog_name, 1, 1)
+
         #URL Field
-        labels_layout.addWidget(QLabel("URL:"))
+        layout.addWidget(QLabel("URL:"), 2, 0, alignment=Qt.AlignmentFlag.AlignCenter)
         self.text_blog_url = QLineEdit()
-        inputs_layout.addWidget(self.text_blog_url)
-        #Email Field
-        labels_layout.addWidget(QLabel("Email:"))
+        layout.addWidget(self.text_blog_url, 2, 1)
+        
+        #Email Field        
+        layout.addWidget(QLabel("Email:"), 3, 0, alignment=Qt.AlignmentFlag.AlignCenter)
         self.text_blog_email = QLineEdit()
-        inputs_layout.addWidget(self.text_blog_email)
+        layout.addWidget(self.text_blog_email, 3, 1)
+        
         #action buttons
         self.change_blog_enter = QPushButton("Enter")
         self.change_blog_cancel = QPushButton("Cancel")
+        layout.addWidget(self.change_blog_enter, 4, 0)
+        layout.addWidget(self.change_blog_cancel, 4, 1)
 
-        labels_layout.addWidget(self.change_blog_enter)
-        inputs_layout.addWidget(self.change_blog_cancel)
-        #add both columns to main layout
-        layout.addLayout(labels_layout, 1)
-        layout.addLayout(inputs_layout, 2)
-        #connect buttons to handlers
+        #Make columns equal size
+        layout.setColumnStretch(0, 1)
+        layout.setColumnStretch(1, 1)
+
         self.change_blog_enter.clicked.connect(self.change_blog_enter_clicked)
         self.change_blog_cancel.clicked.connect(self.change_blog_cancel_clicked)
 
