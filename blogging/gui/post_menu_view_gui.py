@@ -40,12 +40,14 @@ class PostMenuWidgetGUI(QWidget):
         self.button_change_post = QPushButton("Change Post")
         self.button_remove_post = QPushButton("Delete Post")
         self.button_finish_edit = QPushButton("Finish Editing Blog")
+        self.button_posts_back = QPushButton("Return to posts")
         #add buttons to layout
         buttons_layout.addWidget(self.button_add_post)
         buttons_layout.addWidget(self.button_retrieve_posts)  # not implemented yet
         buttons_layout.addWidget(self.button_change_post)      # not implemented yet
         buttons_layout.addWidget(self.button_remove_post)
         buttons_layout.addWidget(self.button_finish_edit)
+        buttons_layout.addWidget(self.button_posts_back)
         buttons_layout.addStretch() #push buttons to top
         #combine the two columns into main layout
         layout.addLayout(posts_layout)
@@ -55,7 +57,10 @@ class PostMenuWidgetGUI(QWidget):
         self.button_add_post.clicked.connect(self.add_post_button_clicked)
         self.button_remove_post.clicked.connect(self.remove_post_button_clicked)
         self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
+        self.button_retrieve_posts.clicked.connect(self.button_retrieve_posts_clicked)
+        self.button_posts_back.clicked.connect(self.load_posts_for_current_blog)
 
+        self.button_posts_back.hide()
 
     #Purpose: set the currently selected blog for post management and immediately load all posts belonging to that blog; Parameters: blog(Blog) - the blog object whose posts will be displayed and edited
     def set_blog(self, blog) -> None:
@@ -69,6 +74,7 @@ class PostMenuWidgetGUI(QWidget):
 
         #clear previous contents
         self.posts_plain_text.clear()
+        self.button_posts_back.hide()
         #if no active blog, show message and exit
         if not self.current_blog:
             self.posts_plain_text.setPlainText("No blog selected.")
@@ -181,6 +187,38 @@ class PostMenuWidgetGUI(QWidget):
         self.current_blog = None
         #notify parent GUI that editing is finished
         self.finish_editing.emit()
+
+    def button_retrieve_posts_clicked(self) -> None:
+        #First need QInputDialogue to get search string
+        #Next call controller.retrieve posts(string)
+        #Then do the layout thing
+        search_string, ok = QInputDialog.getText(self, "Search Posts", "Search: ")
+        retrieved = self.controller.retrieve_posts(search_string)
+
+        #clear previous contents
+        self.posts_plain_text.clear()
+        #if no active blog, show message and exit
+        if not self.current_blog:
+            self.posts_plain_text.setPlainText("No blog selected.")
+            return
+        #update label to show name and ID of current blog
+        self.posts_label.setText(f"Posts containing {search_string}: ")
+        self.button_posts_back.show()
+        
+        #if no posts exist, display message
+        if not retrieved:
+            self.posts_plain_text.setPlainText(f"No posts contain {search_string}.")
+            return
+        #format post data into readable blocks
+        lines = []
+        for post in retrieved:
+            lines.append(f"Post ID: {post.code}")
+            lines.append(f"Title: {post.title}")
+            lines.append(f"Content:\n{post.text}")
+            lines.append("-" * 40)
+        #display full formated post list
+        self.posts_plain_text.setPlainText("\n".join(lines))
+        pass
 
 
 
