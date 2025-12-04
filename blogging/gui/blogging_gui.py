@@ -29,6 +29,19 @@ class BloggingGUI(QMainWindow):
         #build login screen, menu screen, and post-editing screen
         self._build_ui()
 
+        self.center_on_screen()
+
+
+    def center_on_screen(self) -> None:
+
+        screen = self.screen().availableGeometry()
+
+        window = self.frameGeometry()
+
+        window.moveCenter(screen.center())
+
+        self.move(window.topLeft())
+
 
     #Purpose: construct and initalize all GUI screens, each one is put inside a QStackedWidget
     def _build_ui(self) -> None:
