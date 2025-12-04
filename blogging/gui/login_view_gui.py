@@ -21,23 +21,25 @@ class LoginWidgetGUI(QWidget):
     #Purpose: construct and arrange widgets for login screen, including username/password input fields and Login/Quit buttons, also connects button signals to their slots
     def _build_ui(self) -> None:
 
-        #horizontal layout to place login widgets in a single row
+        #create main vertical layout and center its contents
         outer_layout = QVBoxLayout(self)
         outer_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
+        #container widget used for applying decorative border via stylesheet
         container = QWidget()
         container.setObjectName("loginContainer")
 
+        #layout inside the styled container
         form_layout = QVBoxLayout(container)
         form_layout.setSpacing(15)
 
-        #username label + input field
+        #username row label + input field
         row_user = QHBoxLayout()
         row_user.addWidget(QLabel("Username"))
         self.text_username = QLineEdit()
         row_user.addWidget(self.text_username)
 
-        #password label + masked password input field
+        #password row label + masked password input field
         row_pass = QHBoxLayout()
         row_pass.addWidget(QLabel("Password"))
         self.text_password = QLineEdit()
@@ -51,10 +53,11 @@ class LoginWidgetGUI(QWidget):
         button_row.addWidget(self.button_login)
         button_row.addWidget(self.button_quit)
 
+        #add all sub-rows to containers form layout
         form_layout.addLayout(row_user)
         form_layout.addLayout(row_pass)
         form_layout.addLayout(button_row)
-
+        #add styled container into centered outer layout
         outer_layout.addWidget(container)
 
         #connect button clicks to their handlers
