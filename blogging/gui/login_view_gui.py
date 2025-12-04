@@ -1,6 +1,6 @@
-from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QLabel, QLineEdit, QPushButton, QMessageBox, QApplication)
+from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QPushButton, QMessageBox, QApplication)
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal
 
 
 class LoginWidgetGUI(QWidget):
@@ -22,24 +22,41 @@ class LoginWidgetGUI(QWidget):
     def _build_ui(self) -> None:
 
         #horizontal layout to place login widgets in a single row
-        layout = QHBoxLayout(self)
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        container = QWidget()
+        container.setObjectName("loginContainer")
+
+        form_layout = QVBoxLayout(container)
+        form_layout.setSpacing(15)
+
         #username label + input field
-        label_username = QLabel("Username")
+        row_user = QHBoxLayout()
+        row_user.addWidget(QLabel("Username"))
         self.text_username = QLineEdit()
+        row_user.addWidget(self.text_username)
+
         #password label + masked password input field
-        label_password = QLabel("Password")
+        row_pass = QHBoxLayout()
+        row_pass.addWidget(QLabel("Password"))
         self.text_password = QLineEdit()
         self.text_password.setEchoMode(QLineEdit.EchoMode.Password) #hides the password input
+        row_pass.addWidget(self.text_password)
+
         #Login and Quit action buttons
+        button_row = QHBoxLayout()
         self.button_login = QPushButton("Login")
         self.button_quit = QPushButton("Quit")
-        #add widgets to layout left to right order
-        layout.addWidget(label_username)
-        layout.addWidget(self.text_username)
-        layout.addWidget(label_password)
-        layout.addWidget(self.text_password)
-        layout.addWidget(self.button_login)
-        layout.addWidget(self.button_quit)
+        button_row.addWidget(self.button_login)
+        button_row.addWidget(self.button_quit)
+
+        form_layout.addLayout(row_user)
+        form_layout.addLayout(row_pass)
+        form_layout.addLayout(button_row)
+
+        outer_layout.addWidget(container)
+
         #connect button clicks to their handlers
         self.button_login.clicked.connect(self.login_button_clicked)
         self.button_quit.clicked.connect(self.quit_button_clicked)

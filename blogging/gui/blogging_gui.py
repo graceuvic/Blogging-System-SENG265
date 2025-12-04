@@ -161,53 +161,77 @@ class BloggingGUI(QMainWindow):
 
 
 def main():
+
     app = QApplication(sys.argv)
 
-    # Georgia + muted purple styling
+    # Georgia + purple styling
+
     app.setStyleSheet("""
 
         QWidget {
-            background-color: #f5f0f8;
-            color: #2e1f47;
-            font-size: 14px;
-            font-family: 'Georgia';
-        }
 
-        QPushButton {
-            background-color: #d8c9e8;
-            border: 1px solid #b8a6d1;
-            padding: 6px;
-            border-radius: 4px;
-            font-family: 'Georgia';
+            background-color: #f7f1fb;
+            color: #4a3a67;
+            
+            font-family: Georgia;
+            font-size: 15px;
         }
+         
+        #loginContainer {
 
-        QPushButton:hover {
-            background-color: #cdbbe3;
-        }
-
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 30px 40px; 
+            border: 2px solid #d5c4ec;
+            
+            box-shadow: 0px 4px 20px rgba(150, 120, 180, 0.25);
+            
+        }   
+            
         QLineEdit {
-            background-color: #ffffff;
-            border: 1px solid #b8a6d1;
-            padding: 4px;
-            border-radius: 4px;
-            font-family: 'Georgia';
-        }
 
-        QPlainTextEdit, QTableView {
             background-color: #ffffff;
-            border: 1px solid #b8a6d1;
-            font-family: 'Georgia';
+            border: 2px solid #d7c9ea;
+            padding: 8px;
+            border-radius: 15px;
+            selection-background-color: #e8d9f8;
         }
+         
+        QLineEdit:focus {
 
-        QHeaderView::section {
-            background-color: #d8c9e8;
-            color: #2e1f47;
-            font-family: 'Georgia';
-            font-size: 14px;
-            border: 1px solid #b8a6d1;
-            padding: 4px;
+            border: 2px solid #bba0dd;
+            background-color: #fbf7ff;
         }
-    """)
+            
+        QPushButton {
+
+            background-color: #e7d8f6;
+            border: 1px solid #c8b2e3;
+            padding: 8px 14px;
+            border-radius: 18px;
+            font-size: 15px;    
+            font-family: Georgia;
+        }   
+            
+        QPushButton:hover {
+
+            background-color: #d9c6f0;
+        }   
+        
+        QPushButton:pressed {
+
+            background-color: #cdb8e8;
+        }
+            
+        QLabel {
+
+            font-size: 16px;
+            font-weight: bold;
+            padding-right: 5px;
+            color: #5a4b7a;
+
+        }
+    """) 
 
     window = BloggingGUI()
     window.show()
