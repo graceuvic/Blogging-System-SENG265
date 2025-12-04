@@ -32,15 +32,19 @@ class BloggingGUI(QMainWindow):
         self.center_on_screen()
 
 
+
+    #Purpose: center the main application window on users screen
     def center_on_screen(self) -> None:
 
+        #get available geometry (usable area of the screen) of the monitor
         screen = self.screen().availableGeometry()
-
+        #get windows current frame geometry (size + position)
         window = self.frameGeometry()
-
+        #move center of windows frame to center of the screen
         window.moveCenter(screen.center())
-
+        #reposition window so its top-left corner matches the adjusted frame
         self.move(window.topLeft())
+
 
 
     #Purpose: construct and initalize all GUI screens, each one is put inside a QStackedWidget
@@ -149,14 +153,22 @@ class BloggingGUI(QMainWindow):
         #return to blog menu
         self.stacked.setCurrentWidget(self.blog_menu_view_gui)
 
+
+    #Purpose: Navigate from post menu to post-update screen when user wants to modify a post; Parameters: blog(Blog) - blog object containing post to update, id(int) - ID/code of post the user wants to update
     def on_update_post_requested(self, blog, id) -> None:
 
+        #load blog + post into update-post view so it can display the fields
         self.update_post_view_gui.set_blog_post(blog, id)
+        #switch stacked widget to show update-post screen
         self.stacked.setCurrentWidget(self.update_post_view_gui)
 
+
+    #Purpose: handle transition back to post menu after update-post screen signals post editing as complete
     def on_update_post_finished(self) -> None:
 
+        #go back to post menu screen
         self.stacked.setCurrentWidget(self.post_menu_view_gui)
+        #refresh displayed posts so user sees updated content
         self.post_menu_view_gui.load_posts_for_current_blog()
 
 
@@ -172,22 +184,22 @@ def main():
 
             background-color: #f7f1fb;
             color: #4a3a67;
-            
+
             font-family: Georgia;
             font-size: 15px;
         }
-         
+
         #loginContainer {
 
             background-color: #ffffff;
             border-radius: 20px;
-            padding: 30px 40px; 
+            padding: 30px 40px;
             border: 2px solid #d5c4ec;
-            
+
             box-shadow: 0px 4px 20px rgba(150, 120, 180, 0.25);
-            
-        }   
-            
+
+        }
+
         QLineEdit {
 
             background-color: #ffffff;
@@ -196,33 +208,33 @@ def main():
             border-radius: 15px;
             selection-background-color: #e8d9f8;
         }
-         
+
         QLineEdit:focus {
 
             border: 2px solid #bba0dd;
             background-color: #fbf7ff;
         }
-            
+
         QPushButton {
 
             background-color: #e7d8f6;
             border: 1px solid #c8b2e3;
             padding: 8px 14px;
             border-radius: 18px;
-            font-size: 15px;    
+            font-size: 15px;
             font-family: Georgia;
-        }   
-            
+        }
+
         QPushButton:hover {
 
             background-color: #d9c6f0;
-        }   
-        
+        }
+
         QPushButton:pressed {
 
             background-color: #cdb8e8;
         }
-            
+
         QLabel {
 
             font-size: 16px;
@@ -231,7 +243,7 @@ def main():
             color: #5a4b7a;
 
         }
-    """) 
+    """)
 
     window = BloggingGUI()
     window.show()
