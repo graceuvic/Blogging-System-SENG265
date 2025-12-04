@@ -1,3 +1,4 @@
+
 from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPlainTextEdit, QPushButton, QInputDialog, QMessageBox)
 from PyQt6.QtCore import pyqtSignal
 
@@ -191,27 +192,32 @@ class PostMenuWidgetGUI(QWidget):
         #notify parent GUI that editing is finished
         self.finish_editing.emit()
 
+
+    #Purpose: retrieve and display all posts from current blog whose content or title contains given search str from user
     def button_retrieve_posts_clicked(self) -> None:
-        #First need QInputDialogue to get search string
-        #Next call controller.retrieve posts(string)
-        #Then do the layout thing
+
+        #ask user for search term (empty str if cancel pressed)
         search_string, ok = QInputDialog.getText(self, "Search Posts", "Search: ")
+        #perform search (controller handles if search is empty)
         retrieved = self.controller.retrieve_posts(search_string)
 
         #clear previous contents
         self.posts_plain_text.clear()
+
         #if no active blog, show message and exit
         if not self.current_blog:
             self.posts_plain_text.setPlainText("No blog selected.")
             return
+
         #update label to show name and ID of current blog
         self.posts_label.setText(f"Posts containing {search_string}: ")
-        self.button_posts_back.show()
-        
+        self.button_posts_back.show() #shows "back" button to return
+
         #if no posts exist, display message
         if not retrieved:
             self.posts_plain_text.setPlainText(f"No posts contain {search_string}.")
             return
+
         #format post data into readable blocks
         lines = []
         for post in retrieved:
@@ -219,28 +225,35 @@ class PostMenuWidgetGUI(QWidget):
             lines.append(f"Title: {post.title}")
             lines.append(f"Content:\n{post.text}")
             lines.append("-" * 40)
+
         #display full formated post list
         self.posts_plain_text.setPlainText("\n".join(lines))
         pass
 
+
+    #Purpose: allow user to edit an existing post bu entering its ID
     def button_change_post_clicked(self) -> None:
-        #Get ID of post to edit
-        #go to edit post gui
-         #cannot delete post if no blog active
+
+        #make sure there is a current blog
         if not self.current_blog:
             QMessageBox.information(self, "Delete Post", "No blog is currently selected.")
             return
-        
+
+        #ask user for post ID they want to modify
         post_id, ok = QInputDialog.getInt(self, "Edit post", "Enter ID of post to edit")
-        
+
         if not ok: #user cancelled
             return
-        
+
+        #retrieve post from the controller
         post = self.controller.search_post(post_id)
 
         # Make sure input points to a valid post
         if not post:
             QMessageBox.warning(self, "Post not Found", "Blog has no post with this ID")
             return
-        
+
+        #notify main GUI to open update-post screen
         self.update_post_requested.emit(self.current_blog, post_id)
+
+
