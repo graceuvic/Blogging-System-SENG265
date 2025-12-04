@@ -4,6 +4,8 @@ from PyQt6.QtCore import pyqtSignal
 
 class PostMenuWidgetGUI(QWidget):
 
+    #Signal emitted when user requests post update (passes blog object)
+    update_post_requested = pyqtSignal(object, int)
     #signal emitted when user finishes editing a blog and returns to blog menu
     finish_editing = pyqtSignal()
 
@@ -59,6 +61,7 @@ class PostMenuWidgetGUI(QWidget):
         self.button_finish_edit.clicked.connect(self.finish_editing_blog_clicked)
         self.button_retrieve_posts.clicked.connect(self.button_retrieve_posts_clicked)
         self.button_posts_back.clicked.connect(self.load_posts_for_current_blog)
+        self.button_change_post.clicked.connect(self.button_change_post_clicked)
 
         self.button_posts_back.hide()
 
@@ -220,5 +223,24 @@ class PostMenuWidgetGUI(QWidget):
         self.posts_plain_text.setPlainText("\n".join(lines))
         pass
 
+    def button_change_post_clicked(self) -> None:
+        #Get ID of post to edit
+        #go to edit post gui
+         #cannot delete post if no blog active
+        if not self.current_blog:
+            QMessageBox.information(self, "Delete Post", "No blog is currently selected.")
+            return
+        
+        post_id, ok = QInputDialog.getInt(self, "Edit post", "Enter ID of post to edit")
+        
+        if not ok: #user cancelled
+            return
+        
+        post = self.controller.search_post(post_id)
 
-
+        # Make sure input points to a valid post
+        if not post:
+            QMessageBox.warning(self, "Post not Found", "Blog has no post with this ID")
+            return
+        
+        self.update_post_requested.emit(self.current_blog, post_id)

@@ -9,6 +9,7 @@ from blogging.gui.login_view_gui import LoginWidgetGUI
 from blogging.gui.blog_menu_view_gui import BlogMenuWidgetGUI
 from blogging.gui.post_menu_view_gui import PostMenuWidgetGUI
 from blogging.gui.update_blog_view_gui import UpdateBlogWidgetGUI
+from blogging.gui.update_post_view_gui import UpdatePostWidgetGUI
 
 
 class BloggingGUI(QMainWindow):
@@ -41,12 +42,14 @@ class BloggingGUI(QMainWindow):
         self.blog_menu_view_gui = BlogMenuWidgetGUI(self.controller)
         self.post_menu_view_gui = PostMenuWidgetGUI(self.controller)
         self.update_blog_view_gui = UpdateBlogWidgetGUI(self.controller)
+        self.update_post_view_gui = UpdatePostWidgetGUI(self.controller)
 
         #add screens to stacked widget
         self.stacked.addWidget(self.login_view_gui) #index 0
         self.stacked.addWidget(self.blog_menu_view_gui) #index 1
         self.stacked.addWidget(self.post_menu_view_gui) #index 2
         self.stacked.addWidget(self.update_blog_view_gui) #index 3
+        self.stacked.addWidget(self.update_post_view_gui) #index 4
 
         #login screen to Blog menu screen
         self.login_view_gui.login_successful.connect(self.on_login_successful)
@@ -55,11 +58,14 @@ class BloggingGUI(QMainWindow):
         self.blog_menu_view_gui.logout_requested.connect(self.on_logout_requested)
         self.blog_menu_view_gui.open_blog_requested.connect(self.on_open_blog_requested)
         self.blog_menu_view_gui.update_blog_requested.connect(self.on_update_blog_requested)
+        self.post_menu_view_gui.update_post_requested.connect(self.on_update_post_requested)
 
         #Post menu to return to blog menu
         self.post_menu_view_gui.finish_editing.connect(self.on_finish_editing_blog)
         #update blog screen to return to blog menu
         self.update_blog_view_gui.update_finished.connect(self.on_update_finished)
+        #update post screen to return to post menu
+        self.update_post_view_gui.update_post_finished.connect(self.on_update_post_finished)
         #start the GUI at the login screen
         self.stacked.setCurrentWidget(self.login_view_gui)
 
@@ -129,6 +135,16 @@ class BloggingGUI(QMainWindow):
         self.blog_menu_view_gui.refresh_blog_table()
         #return to blog menu
         self.stacked.setCurrentWidget(self.blog_menu_view_gui)
+
+    def on_update_post_requested(self, blog, id) -> None:
+
+        self.update_post_view_gui.set_blog_post(blog, id)
+        self.stacked.setCurrentWidget(self.update_post_view_gui)
+
+    def on_update_post_finished(self) -> None:
+
+        self.stacked.setCurrentWidget(self.post_menu_view_gui)
+        self.post_menu_view_gui.load_posts_for_current_blog()
 
 
 def main():
