@@ -1,7 +1,9 @@
+
 from PyQt6.QtWidgets import (QWidget,  QVBoxLayout,QLabel, QLineEdit, QPlainTextEdit, QPushButton, QMessageBox)
 from PyQt6.QtCore import pyqtSignal, Qt
 
 class UpdatePostWidgetGUI(QWidget):
+
     #signal emitted when blog update process completes
     update_post_finished = pyqtSignal()
 
@@ -21,8 +23,8 @@ class UpdatePostWidgetGUI(QWidget):
     def _build_ui(self) -> None:
 
         #two-column layout, labels on left and input fields on right
-        layout = QVBoxLayout(self)        
-        
+        layout = QVBoxLayout(self)
+
         #Line and multiline edits for title and text
         layout.addWidget(QLabel("Title:"))
         self.title_edit = QLineEdit()
@@ -31,7 +33,7 @@ class UpdatePostWidgetGUI(QWidget):
         layout.addWidget(QLabel("Content:"))
         self.content_edit = QPlainTextEdit()
         layout.addWidget(self.content_edit)
-        
+
         #action buttons
         self.change_post_enter = QPushButton("Enter")
         self.change_post_cancel = QPushButton("Cancel")
@@ -40,6 +42,7 @@ class UpdatePostWidgetGUI(QWidget):
 
         self.change_post_enter.clicked.connect(self.change_post_enter_clicked)
         self.change_post_cancel.clicked.connect(self.change_post_cancel_clicked)
+
 
     #Purpose: Set current blog so that we can access the post we want to change
     def set_blog_post(self, blog, id) -> None:
@@ -52,6 +55,7 @@ class UpdatePostWidgetGUI(QWidget):
         self.title_edit.setText(post.title)
         self.content_edit.setPlainText(post.text)
 
+
     #Purpose: handles the confirmation of a blog update
     def change_post_enter_clicked(self) -> None:
 
@@ -59,7 +63,7 @@ class UpdatePostWidgetGUI(QWidget):
         if not self.current_blog:
             self.update_post_finished.emit()
             return
-        
+
         updated_title = self.title_edit.text()
         updated_text = self.content_edit.toPlainText()
 
@@ -69,7 +73,7 @@ class UpdatePostWidgetGUI(QWidget):
         except Exception as e:
             QMessageBox.warning(self, "Update Post", f"Error updating post: {e}")
             return
-        
+
         #notify user and main GUI that update was successful
         QMessageBox.information(self, "Post updated", "Post updated successfully")
         self.update_post_finished.emit()
@@ -77,5 +81,9 @@ class UpdatePostWidgetGUI(QWidget):
 
     #Purpose: cancel blog update and return to previous screen without making changes
     def change_post_cancel_clicked(self) -> None:
+
         #signal parent to switch back to blog menu
         self.update_post_finished.emit()
+
+
+

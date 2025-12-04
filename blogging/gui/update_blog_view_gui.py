@@ -1,3 +1,4 @@
+
 from PyQt6.QtWidgets import (QWidget, QGridLayout,QLabel, QLineEdit, QPushButton, QMessageBox)
 from PyQt6.QtCore import pyqtSignal, Qt
 
@@ -24,25 +25,25 @@ class UpdateBlogWidgetGUI(QWidget):
         #two-column layout, labels on left and input fields on right
         layout = QGridLayout(self)
         #ID Field
-        layout.addWidget(QLabel("ID:"), 0, 0, alignment=Qt.AlignmentFlag.AlignCenter)
-        self.text_blog_id = QLineEdit()        
+        layout.addWidget(QLabel("ID:"), 0, 0, alignment = Qt.AlignmentFlag.AlignCenter)
+        self.text_blog_id = QLineEdit()
         layout.addWidget(self.text_blog_id, 0, 1)
 
         #Name Field
-        layout.addWidget(QLabel("Name:"), 1, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(QLabel("Name:"), 1, 0, alignment = Qt.AlignmentFlag.AlignCenter)
         self.text_blog_name = QLineEdit()
         layout.addWidget(self.text_blog_name, 1, 1)
 
         #URL Field
-        layout.addWidget(QLabel("URL:"), 2, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(QLabel("URL:"), 2, 0, alignment = Qt.AlignmentFlag.AlignCenter)
         self.text_blog_url = QLineEdit()
         layout.addWidget(self.text_blog_url, 2, 1)
-        
-        #Email Field        
-        layout.addWidget(QLabel("Email:"), 3, 0, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        #Email Field
+        layout.addWidget(QLabel("Email:"), 3, 0, alignment = Qt.AlignmentFlag.AlignCenter)
         self.text_blog_email = QLineEdit()
         layout.addWidget(self.text_blog_email, 3, 1)
-        
+
         #action buttons
         self.change_blog_enter = QPushButton("Enter")
         self.change_blog_cancel = QPushButton("Cancel")
@@ -76,6 +77,7 @@ class UpdateBlogWidgetGUI(QWidget):
         if not self.current_blog:
             self.update_finished.emit()
             return
+
         #validate ID field (has to be an int)
         try:
             new_id = int(self.text_blog_id.text())
@@ -83,10 +85,12 @@ class UpdateBlogWidgetGUI(QWidget):
         except ValueError:
             QMessageBox.warning(self, "Update Blog", "ID must be an integer.")
             return
+
         #collect updated values
         name = self.text_blog_name.text()
         url = self.text_blog_url.text()
         email = self.text_blog_email.text()
+
         #attempt update through controller
         try:
             self.controller.update_blog(self.current_blog.id, new_id, name, url, email)
@@ -94,6 +98,7 @@ class UpdateBlogWidgetGUI(QWidget):
         except Exception as e:
             QMessageBox.warning(self, "Update Blog", f"Error updating blog: {e}")
             return
+
         #notify user and main GUI that update was successful
         QMessageBox.information(self, "Blog updated", "Blog updated successfully")
         self.update_finished.emit()
@@ -101,6 +106,7 @@ class UpdateBlogWidgetGUI(QWidget):
 
     #Purpose: cancel blog update and return to previous screen without making changes
     def change_blog_cancel_clicked(self) -> None:
+
         #signal parent to switch back to blog menu
         self.update_finished.emit()
 
