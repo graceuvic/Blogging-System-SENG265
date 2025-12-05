@@ -51,6 +51,7 @@ class BlogMenuWidgetGUI(QWidget):
         self.button_edit_blog = QPushButton("Edit Blog")
         self.button_logout = QPushButton("Logout")
         self.button_back = QPushButton("Back")
+
         #Add buttons in order
         for btn in [
             self.button_add_blog,
@@ -131,6 +132,7 @@ class BlogMenuWidgetGUI(QWidget):
                     item.setEditable(False)
 
                 model.appendRow(row_items)
+
         #apply model to the table and resize for readability
         self.blog_table_view.setModel(model)
         self.blog_table_view.resizeColumnsToContents()

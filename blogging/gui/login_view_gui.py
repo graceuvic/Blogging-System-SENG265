@@ -1,3 +1,4 @@
+
 from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QLineEdit, QPushButton, QMessageBox, QApplication)
 
 from PyQt6.QtCore import Qt, pyqtSignal

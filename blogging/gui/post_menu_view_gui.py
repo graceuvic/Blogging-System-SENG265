@@ -66,6 +66,7 @@ class PostMenuWidgetGUI(QWidget):
 
         self.button_posts_back.hide()
 
+
     #Purpose: set the currently selected blog for post management and immediately load all posts belonging to that blog; Parameters: blog(Blog) - the blog object whose posts will be displayed and edited
     def set_blog(self, blog) -> None:
 
